@@ -68,14 +68,14 @@ fun reviewWorkflowManifest(json: String, caps: DeviceCapabilities): ImportReview
     val preview = buildString {
         appendLine(manifest.workflow.previewText())
         appendLine()
-        appendLine("Shared by ${manifest.provenance.author} via ${manifest.provenance.source}.")
+        appendLine("Partagé par ${manifest.provenance.author} via ${manifest.provenance.source}.")
         if (manifest.documentation.isNotBlank()) appendLine(manifest.documentation)
         if (manifest.setupBindings.isNotEmpty())
-            appendLine("${manifest.setupBindings.size} value(s) were redacted by the sender and need filling in before enabling.")
+            appendLine("${manifest.setupBindings.size} valeur(s) ont été masquées par l’expéditeur et doivent être renseignées avant l’activation.")
         if (!ready(missingTools, missingScopes, runtimeProblems))
-            appendLine("Missing on this device: " + listOf(
-                missingTools.map { "tool ${it.name} (v${it.minVersion})" },
-                missingScopes.map { "scope $it" },
+            appendLine("Éléments indisponibles sur cet appareil : " + listOf(
+                missingTools.map { "outil ${it.name} (v${it.minVersion})" },
+                missingScopes.map { "autorisation $it" },
                 runtimeProblems
             ).flatten().joinToString("; "))
     }
@@ -123,18 +123,18 @@ private fun checkScriptRuntime(
     caps: ScriptRuntimeCapabilities?
 ): List<String> {
     if (required == null) return emptyList()
-    if (caps == null) return listOf("script runtime “${required.engine}” is not installed on this device")
+    if (caps == null) return listOf("l’environnement d’exécution de scripts « ${required.engine} » n’est pas installé sur cet appareil")
     val problems = mutableListOf<String>()
     if (caps.engine != required.engine)
-        problems += "script engine “${required.engine}” is not available (have “${caps.engine}”)"
+        problems += "le moteur de script « ${required.engine} » n’est pas disponible (moteur présent : « ${caps.engine} »)"
     if (caps.maxTimeMs < required.maxTimeMs)
-        problems += "script runtime allows ${caps.maxTimeMs}ms but the workflow needs ${required.maxTimeMs}ms"
+        problems += "l’environnement de script autorise ${caps.maxTimeMs} ms, mais le workflow nécessite ${required.maxTimeMs} ms"
     if (caps.maxMemoryKb < required.maxMemoryKb)
-        problems += "script runtime allows ${caps.maxMemoryKb}KB but the workflow needs ${required.maxMemoryKb}KB"
+        problems += "l’environnement de script autorise ${caps.maxMemoryKb} Ko, mais le workflow nécessite ${required.maxMemoryKb} Ko"
     if (caps.maxOutputChars < required.maxOutputChars)
-        problems += "script runtime allows ${caps.maxOutputChars} output chars but the workflow needs ${required.maxOutputChars}"
+        problems += "l’environnement de script autorise ${caps.maxOutputChars} caractères en sortie, mais le workflow en nécessite ${required.maxOutputChars}"
     val missingFns = required.requiredHostFunctions.filter { it !in caps.hostFunctions }
-    if (missingFns.isNotEmpty()) problems += "script host functions not available: ${missingFns.joinToString(", ")}"
+    if (missingFns.isNotEmpty()) problems += "fonctions hôtes du script indisponibles : ${missingFns.joinToString(", ")}"
     return problems
 }
 
@@ -150,13 +150,13 @@ sealed interface ImportDecision {
  * the UI why it cannot be enabled yet, or null when it is ready to enable.
  */
 fun admitWorkflowManifest(review: ImportReview, userApproved: Boolean): ImportDecision {
-    if (!userApproved) return ImportDecision.Rejected("Import declined during review.")
+    if (!userApproved) return ImportDecision.Rejected("Importation refusée lors de la vérification.")
     val reasons = buildList {
-        review.missingTools.forEach { add("tool “${it.name}” (needs v${it.minVersion}) is not available on this device") }
-        review.missingScopes.forEach { add("scope “$it” is not granted on this device") }
+        review.missingTools.forEach { add("l’outil « ${it.name} » (version ${it.minVersion} requise) n’est pas disponible sur cet appareil") }
+        review.missingScopes.forEach { add("l’autorisation « $it » n’est pas accordée sur cet appareil") }
         addAll(review.runtimeProblems)
         if (review.setupBindings.isNotEmpty())
-            add("${review.setupBindings.size} redacted value(s) need filling in: " +
+            add("${review.setupBindings.size} valeur(s) masquée(s) à renseigner : " +
                 review.setupBindings.joinToString(", ") { it.name })
     }
     return ImportDecision.Admitted(
@@ -166,7 +166,7 @@ fun admitWorkflowManifest(review: ImportReview, userApproved: Boolean): ImportDe
 }
 
 /**
- * A redacted branch-condition regex is stored as a quoted setup placeholder:
+ * A redacted branche-condition regex is stored as a quoted setup placeholder:
  * `\Q{{setup:name}}\E`. A bare `{{setup:name}}` is not a valid regex — Java's
  * Pattern rejects the braces ("Illegal repetition") — which would make an
  * exported manifest fail [WorkflowDefinition]'s regex validation at import
@@ -235,7 +235,7 @@ fun resolveSetupBindings(definition: WorkflowDefinition, values: Map<String, Str
         }
         return replacement
     }
-    /** Restore redacted branch condition values (Equals/NotEquals literal, Matches regex). */
+    /** Restore redacted branche condition values (Equals/NotEquals literal, Matches regex). */
     fun resolveCondition(condition: WorkflowCondition): WorkflowCondition = when (condition) {
         is WorkflowCondition.Equals -> condition.copy(literal = resolve(condition.literal))
         is WorkflowCondition.NotEquals -> condition.copy(literal = resolve(condition.literal))
@@ -287,9 +287,9 @@ data class WorkflowExport(val manifestJson: String, val preview: ExportPreview)
  * - reminder messages, notification titles/bodies and screen typing text
  *   → placeholder (personal content, regardless of value shape)
  * - workflow descriptions, adaptive goals and deadline-reminder titles → placeholder
- * - branch condition literals/regexes (personal text compared against TEXT
+ * - branche condition literals/regexes (personal text compared against TEXT
  *   outputs) → placeholder; condition numbers stay as-is
- * - location triggers: coordinates never survive — the trigger is removed
+ * - location déclencheurs : coordinates never survive — the trigger is removed
  *   (the workflow keeps working; the importer adds their own trigger)
  * - location waits: cannot be exported — coordinates must not survive and
  *   a wait has no honest degraded form, so export refuses with guidance
@@ -347,7 +347,7 @@ fun exportWorkflow(
             if (value.isBlank()) return value
             val placeholder = bind(
                 baseName,
-                "Value compared in a branch condition — fill in after import.",
+                "Valeur comparée dans une condition — à renseigner après l’importation.",
                 sensitive = false,
                 value = value
             )
@@ -392,7 +392,7 @@ fun exportWorkflow(
                     val field = "$path.arguments[$k]"
                     val placeholder = bind(
                         r.bindingName,
-                        "Value for “$k” used by the “${step.request.name}” step — fill in after import.",
+                        "Valeur de « $k » utilisée par l’étape « ${step.request.name} » — à renseigner après l’importation.",
                         r.sensitive,
                         v
                     )
@@ -421,7 +421,7 @@ fun exportWorkflow(
         is WorkflowStep.Adaptive -> step.copy(
             goal = bind(
                 "adaptive_goal",
-                "Goal of an adaptive step — fill in after import.",
+                "Objectif d’une étape adaptative — à renseigner après l’importation.",
                 sensitive = false,
                 value = step.goal
             ).also { placeholder -> redactions += RedactionRecord("$path.goal", placeholder) },
@@ -432,7 +432,7 @@ fun exportWorkflow(
                         val field = "$path.candidates[$i].arguments[$k]"
                         val placeholder = bind(
                             r.bindingName,
-                            "Value for “$k” used by an adaptive candidate — fill in after import.",
+                            "Valeur de « $k » utilisée par une option adaptative — à renseigner après l’importation.",
                             r.sensitive,
                             v
                         )
@@ -470,7 +470,7 @@ fun exportWorkflow(
             else {
                 val placeholder = bind(
                     "deadline_title",
-                    "Title of an automatic deadline reminder — fill in after import.",
+                    "Titre d’un rappel automatique d’échéance — à renseigner après l’importation.",
                     sensitive = false,
                     value = trigger.title
                 )
@@ -488,7 +488,7 @@ fun exportWorkflow(
     else {
         val placeholder = bind(
             "description",
-            "The workflow's description — fill in after import.",
+            "Description du workflow — à renseigner après l’importation.",
             sensitive = false,
             value = definition.description
         )
@@ -523,19 +523,19 @@ fun exportWorkflow(
     // The preview exposes every retained value post-redaction — not just
     // categories and counts — so the exporter reviews exactly what is shared.
     val shared = buildList {
-        add("workflow “${definition.name}” (${redactedSteps.size} top-level step(s))")
-        if (definition.description.isBlank()) add("description: (none)")
-        else add("description: [redacted — see setup bindings]")
-        add("triggers:")
+        add("workflow « ${definition.name} » (${redactedSteps.size} étape(s) principale(s))")
+        if (definition.description.isBlank()) add("description : (aucune)")
+        else add("description : [masquée — voir les valeurs à renseigner]")
+        add("déclencheurs :")
         redactedTriggers.forEach { add("  - ${describeExportTrigger(it)}") }
-        add("steps:")
+        add("étapes :")
         redactedSteps.forEachIndexed { i, s -> addAll(describeExportStep(s, "steps[$i]", "  - ")) }
-        add("tools: ${toolNames.joinToString(", ")}")
-        if (scopes.isNotEmpty()) add("scopes: ${scopes.joinToString(", ")}")
-        if (scriptSteps.isNotEmpty()) add("${scriptSteps.size} on-phone script(s)")
-        add("provenance: author “$author”, source “$source”")
+        add("outils : ${toolNames.joinToString(", ")}")
+        if (scopes.isNotEmpty()) add("autorisations : ${scopes.joinToString(", ")}")
+        if (scriptSteps.isNotEmpty()) add("${scriptSteps.size} script(s) exécuté(s) sur le téléphone")
+        add("origine : auteur « $author », source « $source »")
         if (bindings.isNotEmpty())
-            add("setup bindings needed: ${bindings.keys.joinToString(", ")}")
+            add("valeurs de configuration nécessaires : ${bindings.keys.joinToString(", ")}")
     }
     return WorkflowExport(manifest.toJson(), ExportPreview(shared, redactions.toList()))
 }
@@ -548,56 +548,56 @@ private val PERSONAL_CONTENT_ARGS = mapOf(
 )
 
 private fun describeExportTrigger(trigger: WorkflowTrigger): String = when (trigger) {
-    is WorkflowTrigger.Manual -> "manual (when you ask in chat)"
-    is WorkflowTrigger.Reminder -> "reminder at ${trigger.atMs}"
-    is WorkflowTrigger.Daily -> "daily at %02d:%02d".format(trigger.hour, trigger.minute)
-    is WorkflowTrigger.Window -> "once in window ${trigger.earliestMs}..${trigger.latestMs}"
-    is WorkflowTrigger.OnNotification -> "when ${trigger.appKey} posts a notification"
-    is WorkflowTrigger.OnLocation -> "when arriving near the saved location"
-    is WorkflowTrigger.Deadline -> "automatic reminder: ${trigger.title}"
+    is WorkflowTrigger.Manual -> "manuellement (lorsque vous le demandez dans la conversation)"
+    is WorkflowTrigger.Reminder -> "rappel à ${trigger.atMs}"
+    is WorkflowTrigger.Daily -> "tous les jours à %02d:%02d".format(trigger.hour, trigger.minute)
+    is WorkflowTrigger.Window -> "une fois dans la plage ${trigger.earliestMs}..${trigger.latestMs}"
+    is WorkflowTrigger.OnNotification -> "lorsque ${trigger.appKey} publie une notification"
+    is WorkflowTrigger.OnLocation -> "à l’arrivée à proximité de l’emplacement enregistré"
+    is WorkflowTrigger.Deadline -> "rappel automatique : ${trigger.title}"
 }
 
 private fun describeExportStep(step: WorkflowStep, path: String, indent: String): List<String> =
     when (step) {
         is WorkflowStep.Tool -> {
             val args = step.request.arguments.entries.joinToString(", ") { (k, v) -> "$k=\"$v\"" }
-            listOf("$indent$path: tool ${step.request.name}($args)")
+            listOf("$indent$path : outil ${step.request.name}($args)")
         }
-        is WorkflowStep.Branch -> listOf("$indent$path: branch (${describeExportCondition(step.condition)})") +
+        is WorkflowStep.Branch -> listOf("$indent$path : branchee (${describeExportCondition(step.condition)})") +
             step.thenSteps.flatMapIndexed { i, s -> describeExportStep(s, "$path.then[$i]", "$indent  ") } +
             step.elseSteps.flatMapIndexed { i, s -> describeExportStep(s, "$path.else[$i]", "$indent  ") }
-        is WorkflowStep.Wait -> listOf("$indent$path: wait ${describeExportWait(step.wait)}")
-        is WorkflowStep.Adaptive -> listOf("$indent$path: adaptive “${step.goal}”") +
+        is WorkflowStep.Wait -> listOf("$indent$path : attente ${describeExportWait(step.wait)}")
+        is WorkflowStep.Adaptive -> listOf("$indent$path : adaptation « ${step.goal} »") +
             step.candidates.flatMapIndexed { i, c ->
                 val args = c.arguments.entries.joinToString(", ") { (k, v) -> "$k=\"$v\"" }
-                listOf("$indent  $path.candidates[$i]: ${c.name}($args)")
+                listOf("$indent  $path.candidates[$i] : ${c.name}($args)")
             }
-        is WorkflowStep.Script -> listOf("$indent$path: script") +
+        is WorkflowStep.Script -> listOf("$indent$path : script") +
             step.source.lines().map { "$indent    $it" }
     }
 
 /**
- * Renders a branch condition exactly as it will be shared: post-redaction
+ * Renders a branche condition exactly as it will be shared: post-redaction
  * values (placeholders where personal strings were), so the preview covers
- * the complete condition content instead of just the word "branch".
+ * the complete condition content instead of just the word "branche".
  */
 private fun describeExportCondition(condition: WorkflowCondition): String {
-    fun ref(binding: WorkflowBinding) = "“${binding.outputName}” from step ${binding.stepId.take(8)}"
+    fun ref(binding: WorkflowBinding) = "« ${binding.outputName} » de l’étape ${binding.stepId.take(8)}"
     return when (condition) {
-        is WorkflowCondition.Equals -> "if ${ref(condition.binding)} is “${condition.literal}”"
-        is WorkflowCondition.NotEquals -> "if ${ref(condition.binding)} is not “${condition.literal}”"
-        is WorkflowCondition.GreaterThan -> "if ${ref(condition.binding)} is more than ${condition.number}"
-        is WorkflowCondition.LessThan -> "if ${ref(condition.binding)} is less than ${condition.number}"
-        is WorkflowCondition.Matches -> "if ${ref(condition.binding)} matches “${condition.regex}”"
+        is WorkflowCondition.Equals -> "si ${ref(condition.binding)} vaut « ${condition.literal} »"
+        is WorkflowCondition.NotEquals -> "si ${ref(condition.binding)} ne vaut pas « ${condition.literal} »"
+        is WorkflowCondition.GreaterThan -> "si ${ref(condition.binding)} est supérieur à ${condition.number}"
+        is WorkflowCondition.LessThan -> "si ${ref(condition.binding)} est inférieur à ${condition.number}"
+        is WorkflowCondition.Matches -> "si ${ref(condition.binding)} correspond à « ${condition.regex} »"
     }
 }
 
 private fun describeExportWait(wait: WorkflowWait): String = when (wait) {
-    is WorkflowWait.Timer -> "timer ${wait.durationMs}ms"
-    is WorkflowWait.UntilTime -> "until ${wait.epochMs}"
+    is WorkflowWait.Timer -> "minuteur de ${wait.durationMs} ms"
+    is WorkflowWait.UntilTime -> "jusqu’à ${wait.epochMs}"
     is WorkflowWait.Event -> when (wait.kind) {
-        WorkflowEventKind.NOTIFICATION -> "notification from ${wait.appKey}"
-        WorkflowEventKind.LOCATION -> "arriving near the saved location"
+        WorkflowEventKind.NOTIFICATION -> "notification de ${wait.appKey}"
+        WorkflowEventKind.LOCATION -> "arrivée à proximité de l’emplacement enregistré"
     }
 }
 
@@ -757,7 +757,7 @@ private fun unescapeLiteral(s: String): String = buildString {
 // Helpers
 // ---------------------------------------------------------------------------
 
-internal fun collectManifestToolNames(steps: List<WorkflowStep>): List<String> {
+internal fun collectManifestToolNames(étapes : List<WorkflowStep>): List<String> {
     val names = mutableListOf<String>()
     fun visit(step: WorkflowStep) {
         when (step) {
@@ -772,7 +772,7 @@ internal fun collectManifestToolNames(steps: List<WorkflowStep>): List<String> {
     return names
 }
 
-private fun collectScriptSteps(steps: List<WorkflowStep>): List<WorkflowStep.Script> {
+private fun collectScriptSteps(étapes : List<WorkflowStep>): List<WorkflowStep.Script> {
     val out = mutableListOf<WorkflowStep.Script>()
     fun visit(step: WorkflowStep) {
         when (step) {
