@@ -63,6 +63,32 @@ class ReminderPlanTest {
         assertEquals("the meeting", spec("remind me about the meeting at 4").message)
     }
 
+    @Test fun frenchReminderPhrasesParseWithFrenchClockAndDuration() {
+        val clock = spec("rappelle-moi d'appeler maman demain à 16h")
+        assertEquals("appeler maman", clock.message)
+        assertEquals(epoch(10, 7, 16, 0), clock.atMs)
+
+        val duration = spec("rappelle-moi de faire une pause dans 30 minutes")
+        assertEquals("faire une pause", duration.message)
+        assertEquals(now + 1_800_000, duration.atMs)
+
+        val today = spec("rappelle-moi de vérifier le four aujourd'hui à 18h30")
+        assertEquals("vérifier le four", today.message)
+        assertEquals(epoch(10, 6, 18, 30), today.atMs)
+    }
+
+    @Test fun frenchScheduleQueriesAreRecognized() {
+        for (text in listOf(
+            "montre mes rappels",
+            "affiche mon planning",
+            "où est mon rappel",
+            "qu'est-ce qui est programmé",
+            "mes rappels"
+        )) {
+            assertTrue("'$text' must be recognized as a schedule query", ActionRequestText.scheduleRequest(text))
+        }
+    }
+
     @Test fun pastClockTimeRollsToNextOccurrence() {
         // 7:30 AM today already passed at 10:00, so the reminder lands tomorrow.
         assertEquals(epoch(10, 7, 7, 30), spec("remind me to take vitamins at 7:30 am").atMs)
