@@ -56,20 +56,20 @@ internal fun assistantBannerShouldShow(isSelected: Boolean, dismissed: Boolean):
  * able to nag again instead of staying suppressed forever by a flag that
  * was set in a previous not-selected episode.
  */
-internal fun assistantBannerDismissedAfterRecheck(isSelected: Boolean, dismissed: Boolean): Boolean =
+internal fun assistantBannerIgnoreredAfterRecheck(isSelected: Boolean, dismissed: Boolean): Boolean =
     if (isSelected) false else dismissed
 
 /**
  * Banner shown when Jarvis is not the system-selected assistant.
  * Explains that background app launches need the assistant binding, with a
- * button to open system assistant settings. Dismissal is persisted so it
+ * button to open system assistant settings. Ignoreral is persisted so it
  * only nags once per not-selected episode.
  *
  * Root cause of the build-1544 bug this fixes: the status was read only
  * once, in a LaunchedEffect(Unit) at first composition. Tapping "Open
  * assistant settings", setting Faraday as the default, and returning left
  * the stale not-selected result on screen, so the popup still demanded a
- * manual Dismiss even though its condition was already satisfied. The
+ * manual Ignorer even though its condition was already satisfied. The
  * banner now re-checks the live status on start and on every ON_RESUME,
  * so returning from the settings screen hides it automatically.
  *
@@ -92,8 +92,8 @@ fun AssistantStatusBanner(
     AssistantStatusBanner(
         onVisibilityChanged = onVisibilityChanged,
         isSelected = { JarvisInteractionService.isSelected(context) },
-        loadDismissed = { prefs.getBoolean("banner_dismissed", false) },
-        saveDismissed = { dismissed ->
+        loadIgnorered = { prefs.getBoolean("banner_dismissed", false) },
+        saveIgnorered = { dismissed ->
             prefs.edit().putBoolean("banner_dismissed", dismissed).apply()
         },
         onOpenSettings = {
@@ -115,22 +115,22 @@ fun AssistantStatusBanner(
 internal fun AssistantStatusBanner(
     onVisibilityChanged: (Boolean) -> Unit,
     isSelected: () -> Boolean,
-    loadDismissed: () -> Boolean,
-    saveDismissed: (Boolean) -> Unit,
+    loadIgnorered: () -> Boolean,
+    saveIgnorered: (Boolean) -> Unit,
     onOpenSettings: () -> Unit,
 ) {
     // Explicit State holders (not delegated locals) so the lifecycle
     // observer registered once below always reads the current values.
-    val dismissedState = remember { mutableStateOf(loadDismissed()) }
+    val dismissedState = remember { mutableStateOf(loadIgnorered()) }
     val selectedState = remember { mutableStateOf(isSelected()) }
 
     fun recheck() {
         val nowSelected = isSelected()
         selectedState.value = nowSelected
-        val cleared = assistantBannerDismissedAfterRecheck(nowSelected, dismissedState.value)
+        val cleared = assistantBannerIgnoreredAfterRecheck(nowSelected, dismissedState.value)
         if (cleared != dismissedState.value) {
             dismissedState.value = cleared
-            saveDismissed(cleared)
+            saveIgnorered(cleared)
         }
     }
 
@@ -159,8 +159,8 @@ internal fun AssistantStatusBanner(
 
     AssistantStatusBannerCard(
         onOpenSettings = onOpenSettings,
-        onDismiss = {
-            saveDismissed(true)
+        onIgnorer = {
+            saveIgnorered(true)
             dismissedState.value = true
         }
     )
@@ -173,7 +173,7 @@ internal fun AssistantStatusBanner(
 @Composable
 fun AssistantStatusBannerCard(
     onOpenSettings: () -> Unit,
-    onDismiss: () -> Unit,
+    onIgnorer: () -> Unit,
     modifier: Modifier = Modifier,
     containerColor: Color = MaterialTheme.colorScheme.secondaryContainer,
 ) {
@@ -183,12 +183,12 @@ fun AssistantStatusBannerCard(
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
-                "Faraday is not your system assistant",
+                "Faraday n’est pas votre assistant système",
                 style = MaterialTheme.typography.titleSmall
             )
             Spacer(Modifier.height(8.dp))
             Text(
-                "Opening apps while Faraday is in the background needs the " +
+                "Pour ouvrir des applications lorsque Faraday est en arrière-plan, vous devez définir " +
                     "system assistant binding. Set Faraday as your default " +
                     "assistant to make background launches work reliably.",
                 style = MaterialTheme.typography.bodyMedium
@@ -199,14 +199,14 @@ fun AssistantStatusBannerCard(
                     onClick = onOpenSettings,
                     modifier = Modifier.heightIn(min = 48.dp)
                 ) {
-                    Text("Open assistant settings")
+                    Text("Ouvrir les paramètres de l’assistant")
                 }
                 Spacer(Modifier.width(8.dp))
                 TextButton(
-                    onClick = onDismiss,
+                    onClick = onIgnorer,
                     modifier = Modifier.heightIn(min = 48.dp)
                 ) {
-                    Text("Dismiss")
+                    Text("Ignorer")
                 }
             }
         }
