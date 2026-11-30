@@ -35,17 +35,17 @@ import kotlinx.coroutines.launch
  * If the camera permission is denied, the service still runs (so Stop works)
  * but never binds the camera: the call degrades to audio-only.
  */
-class VideoCallService : LifecycleService() {
+class VidéoCallService : LifecycleService() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private lateinit var controller: CallVisionController
-    // Video-call step 2 (frames to the Phone Inference server): the holder
+    // Vidéo-call step 2 (frames to the Phone Inference server): the holder
     // is created with the service so the registry and the diagnostics
     // persistence can reach it before the observer exists.
     private val serverVisionHolder = LatestServerVisionResult()
     private var serverVisionObserver: CallServerVisionObserver? = null
     private var visionHub: VisionFrameHub? = null
     private var status = videoStatusText(CallVisionController.State.IDLE)
-    private val foregroundNotification = VideoForegroundNotification(
+    private val foregroundNotification = VidéoForegroundNotification(
         cameraType = ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA,
         fallbackType = ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE,
         startForeground = { nextStatus, acceptedType ->
@@ -53,7 +53,7 @@ class VideoCallService : LifecycleService() {
             status = nextStatus
         },
     )
-    private val notificationLifecycle = VideoNotificationLifecycle(
+    private val notificationLifecycle = VidéoNotificationLifecycle(
         post = foregroundNotification::update,
         removeForeground = { stopForeground(STOP_FOREGROUND_REMOVE) },
         cancelNotification = {
@@ -68,10 +68,10 @@ class VideoCallService : LifecycleService() {
             }
         },
         onPostRejected = { failure ->
-            android.util.Log.e("JarvisVideo", "Video foreground update rejected; stopping video", failure)
+            android.util.Log.e("JarvisVidéo", "Vidéo foreground update rejected; stopping video", failure)
             // Main (not Main.immediate) queues this outside camera callbacks and
             // their controller locks. Only this video's scope/service is stopped.
-            scope.launch { stopVideo() }
+            scope.launch { stopVidéo() }
         },
     )
 
@@ -86,7 +86,7 @@ class VideoCallService : LifecycleService() {
         // permission check runs first, to select the foreground type.
         val manager = getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(
-            NotificationChannel(CHANNEL, "Video", NotificationManager.IMPORTANCE_LOW)
+            NotificationChannel(CHANNEL, "Vidéo", NotificationManager.IMPORTANCE_LOW)
         )
         // The camera FGS type requires the CAMERA runtime permission on API 34+
         // (targetSdk 35): starting it without the grant throws SecurityException
@@ -102,26 +102,26 @@ class VideoCallService : LifecycleService() {
 
         val hub = VisionFrameHub()
         val cadence = FrameCadence()
-        val binder = CameraXVideoBinder(this, this, hub, cadence, onVideoError = { error ->
+        val binder = CameraXVidéoBinder(this, this, hub, cadence, onVidéoError = { error ->
             controller.degrade(error)
-            notifyChanged("Camera unavailable — continuing audio-only")
+            notifyChanged("Caméra indisponible — poursuite en mode audio uniquement")
         }, onDetachFailure = { cause ->
             // A failed or timed-out camera detach must never be silently
             // treated as successful cleanup: log it and say so on the
             // service status so a wedged capture is visible.
-            android.util.Log.e("JarvisVideo", "Camera detach failed during teardown", cause)
+            android.util.Log.e("JarvisVidéo", "Camera detach failed during teardown", cause)
             notifyChanged("Camera cleanup failed — video may misbehave until the next call")
         })
         controller = CallVisionController(binder, cadence, hub)
         CallVisionRegistry.hub = hub
         CallVisionRegistry.controller = controller
 
-        // Video-call step 2: loop the frames this pipeline already captures
+        // Vidéo-call step 2: loop the frames this pipeline already captures
         // to the Phone Inference server (CallServerVisionObserver). The
         // observer is registered for the service's whole lifetime — frames
         // only flow while a call's capture is live, and its gating mirrors
         // the chat-photo path — and it is unregistered and closed in
-        // closeVideo(). Every holder change persists the proof counters so
+        // closeVidéo(). Every holder change persists the proof counters so
         // Copy diagnostics can read them after the service has stopped.
         visionHub = hub
         val serverVision = CallServerVisionObserver(
@@ -144,7 +144,7 @@ class VideoCallService : LifecycleService() {
         // Fail-safe: a dead voice call must never leave the camera running.
         scope.launch {
             VoiceCallService.stopRequested.collect { stop ->
-                if (stop) stopVideo()
+                if (stop) stopVidéo()
             }
         }
         // Capture is not started here: it begins per call via START_CAPTURE,
@@ -157,7 +157,7 @@ class VideoCallService : LifecycleService() {
      * farewell's refresh carries the generation it was queued against; the
      * live instance drops the refresh when a newer call has started since
      * (generation moved on), so a delayed "idle" can never overwrite a
-     * newer call's "Video on".
+     * newer call's "Vidéo on".
      */
     @Volatile
     internal var captureGeneration = 0L
@@ -171,15 +171,15 @@ class VideoCallService : LifecycleService() {
         )
         val stop = PendingIntent.getService(
             this, 1,
-            Intent(this, VideoCallService::class.java).setAction(STOP),
+            Intent(this, VidéoCallService::class.java).setAction(STOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(android.R.drawable.ic_menu_camera)
-            .setContentTitle("Jarvis video")
+            .setContentTitle("Vidéo Jarvis")
             .setContentText(nextStatus)
             .setContentIntent(open)
-            .addAction(Notification.Action.Builder(null, "Stop video", stop).build())
+            .addAction(Notification.Action.Builder(null, "Arrêter la vidéo", stop).build())
             .setCategory(Notification.CATEGORY_SERVICE)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
@@ -197,7 +197,7 @@ class VideoCallService : LifecycleService() {
      * call's START_CAPTURE moved the generation on. The notification status
      * is derived from the controller's CURRENT state at handle time — never
      * a precomputed string — so a delayed refresh can never apply a stale
-     * "idle" over a newer call's "Video on".
+     * "idle" over a newer call's "Vidéo on".
      */
     internal fun enqueueFarewellRefresh(endedCallId: String, generation: Long) {
         scope.launch {
@@ -205,7 +205,7 @@ class VideoCallService : LifecycleService() {
                 endedCallId = endedCallId,
                 refreshGeneration = generation,
                 currentGeneration = captureGeneration,
-                isLive = (instance === this@VideoCallService),
+                isLive = (instance === this@VidéoCallService),
             )
             if (derived != null) {
                 notifyChanged(derived)
@@ -223,7 +223,7 @@ class VideoCallService : LifecycleService() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
-            STOP -> stopVideo()
+            STOP -> stopVidéo()
             START_CAPTURE -> {
                 val callId = intent.getStringExtra(EXTRA_CALL_ID)
                 // Step 5: the user's video toggle is re-read at delivery,
@@ -255,7 +255,7 @@ class VideoCallService : LifecycleService() {
                         serverVisionObserver?.onCaptureStarted()
                     }
                     // The status is derived from the controller state, so a
-                    // refused bind (cleanup pending) can never read "Video on".
+                    // refused bind (cleanup pending) can never read "Vidéo on".
                     notifyChanged(videoStatusText(controller.state))
                 }
             }
@@ -280,12 +280,12 @@ class VideoCallService : LifecycleService() {
     }
 
     override fun onTaskRemoved(rootIntent: Intent?) {
-        stopVideo()
+        stopVidéo()
     }
 
     override fun onDestroy() {
         try {
-            closeVideo()
+            closeVidéo()
         } finally {
             // Observers seeing null know notification removal was requested,
             // not just that camera teardown has started.
@@ -295,18 +295,18 @@ class VideoCallService : LifecycleService() {
     }
 
     /** Main-thread terminal decision: revoke before any queued start can run. */
-    private fun stopVideo() {
-        closeVideo()
+    private fun stopVidéo() {
+        closeVidéo()
         try { stopSelf() } catch (failure: RuntimeException) {
-            android.util.Log.e("JarvisVideo", "Unable to stop closed video service", failure)
+            android.util.Log.e("JarvisVidéo", "Unable to stop closed video service", failure)
         }
     }
 
-    private fun closeVideo() {
+    private fun closeVidéo() {
         // Step-2 teardown first, in its own guard: unregistering and closing
         // the server-vision observer must never be skipped because camera
         // teardown failed, and its own failure must never break that
-        // teardown. Idempotent — stopVideo() and onDestroy() both land here.
+        // teardown. Idempotent — stopVidéo() and onDestroy() both land here.
         try {
             serverVisionObserver?.let { observer ->
                 visionHub?.unregister(observer)
@@ -334,7 +334,7 @@ class VideoCallService : LifecycleService() {
             // The owner has already closed and attempted both removals. A
             // platform teardown rejection must not kill the independent audio
             // call through an uncaught main-coroutine/lifecycle exception.
-            android.util.Log.e("JarvisVideo", "Video notification removal failed", failure)
+            android.util.Log.e("JarvisVidéo", "Vidéo notification removal failed", failure)
         }
     }
 
@@ -345,7 +345,7 @@ class VideoCallService : LifecycleService() {
         private const val START_CAPTURE = "com.battlesbudz.jarvis.v2.START_VIDEO_CAPTURE"
         private const val STOP_CAPTURE = "com.battlesbudz.jarvis.v2.STOP_VIDEO_CAPTURE"
         private const val EXTRA_CALL_ID = "com.battlesbudz.jarvis.v2.EXTRA_CALL_ID"
-        private val captureStarts = VideoCaptureStartFence()
+        private val captureStarts = VidéoCaptureStartFence()
 
         /**
          * The live service instance, or null when the service is not
@@ -355,7 +355,7 @@ class VideoCallService : LifecycleService() {
          * as the service dies is dropped by the liveness fence instead.
          */
         @Volatile
-        var instance: VideoCallService? = null
+        var instance: VidéoCallService? = null
             private set
 
         /**
@@ -368,7 +368,7 @@ class VideoCallService : LifecycleService() {
             if (!captureStarts.request(callId, currentCallId)) return
             ContextCompat.startForegroundService(
                 context,
-                Intent(context, VideoCallService::class.java)
+                Intent(context, VidéoCallService::class.java)
                     .setAction(START_CAPTURE)
                     .putExtra(EXTRA_CALL_ID, callId),
             )
@@ -404,7 +404,7 @@ class VideoCallService : LifecycleService() {
                 return
             }
             context.startService(
-                Intent(context, VideoCallService::class.java)
+                Intent(context, VidéoCallService::class.java)
                     .setAction(STOP_CAPTURE)
                     .putExtra(EXTRA_CALL_ID, callId),
             )
@@ -422,7 +422,7 @@ class VideoCallService : LifecycleService() {
          * delivered after farewell must never start the ended call's camera.
          * The refresh never resurrects a stopped service or notification.
          */
-        fun refreshVideoStatusAfterFarewell(endedCallId: String) {
+        fun refreshVidéoStatusAfterFarewell(endedCallId: String) {
             captureStarts.end(endedCallId)
             val svc = instance ?: return
             svc.enqueueFarewellRefresh(endedCallId, svc.captureGeneration)
@@ -442,7 +442,7 @@ class VideoCallService : LifecycleService() {
  * A farewell racing an admitted start then sees its new generation and queues the
  * stop on the same main thread that handles START_CAPTURE.
  */
-internal class VideoCaptureStartFence {
+internal class VidéoCaptureStartFence {
     private var requestedCallId: String? = null
     private var endedCallId: String? = null
     private var currentCallId: (() -> String?)? = null
@@ -502,7 +502,7 @@ object CallVisionRegistry {
 
     /**
      * The live call's latest Phone Inference server result (video-call
-     * step 2), published by VideoCallService alongside the hub. Step 4
+     * step 2), published by VidéoCallService alongside the hub. Step 4
      * reads the current scene from here; null when no video service runs.
      */
     @Volatile
@@ -523,11 +523,11 @@ object CallVisionRegistry {
  * controller state, or null when the refresh must be dropped: the service
  * is gone, or a newer call's START_CAPTURE moved the generation on since
  * the refresh was queued — a delayed "idle" must never overwrite a newer
- * call's "Video on".
+ * call's "Vidéo on".
  *
  * The status is derived here, at handle time, never from a precomputed
  * string carried by the refresh: only the live controller knows the
- * current state. The capture teardown ([farewellVideoStatus]) also runs
+ * current state. The capture teardown ([farewellVidéoStatus]) also runs
  * here, so a dropped refresh cannot stop a newer call's capture either —
  * and every drop path is safe: a dead service has no capture left to stop,
  * and a newer START_CAPTURE already stopped the older call's capture.
@@ -540,18 +540,18 @@ internal fun resolveFarewellRefresh(
 ): String? {
     if (!isLive) return null
     if (refreshGeneration != currentGeneration) return null
-    return farewellVideoStatus(endedCallId)
+    return farewellVidéoStatus(endedCallId)
 }
 
 /**
  * The video service's notification status after a spoken farewell: end the
  * ended call's capture through the registry controller, then derive the
  * status from the controller state. The runtime's farewell path runs this
- * exact composition (via [VideoCallService.refreshVideoStatusAfterFarewell])
+ * exact composition (via [VidéoCallService.refreshVidéoStatusAfterFarewell])
  * before the resulting status is pushed into the service notification, so
- * the notification can never read "Video on" after the controller is IDLE.
+ * the notification can never read "Vidéo on" after the controller is IDLE.
  */
-fun farewellVideoStatus(endedCallId: String?): String {
+fun farewellVidéoStatus(endedCallId: String?): String {
     val controller = CallVisionRegistry.controller
     endedCallId?.let { callId -> runCatching { controller?.stopForCall(callId) } }
     return videoStatusText(controller?.state ?: CallVisionController.State.IDLE)
