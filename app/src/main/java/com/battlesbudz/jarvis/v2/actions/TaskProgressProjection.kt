@@ -46,16 +46,16 @@ class TaskProgressProjector {
             attempts.any { it.state == ToolTaskState.PAUSED } -> TaskProjectionState.PAUSED
             else -> TaskProjectionState.WORKING
         }
-        val label = group.summary.ifBlank { "Phone task" }
+        val label = group.summary.ifBlank { "Tâche sur le téléphone" }
         val statusLine = when (state) {
-            TaskProjectionState.FINISHED -> if (unconfirmed == 0) "$label: done ($completed of ${attempts.size} steps)."
-            else "$label: finished, but $unconfirmed of ${attempts.size} step(s) could not be confirmed."
-            TaskProjectionState.CANCELLED -> "$label: cancelled ($completed of ${attempts.size} steps completed)."
-            TaskProjectionState.FAILED -> "$label: could not complete ($completed of ${attempts.size} steps completed)."
-            TaskProjectionState.WAITING_APPROVAL -> "$label: waiting for your approval ($completed of ${attempts.size} steps done)."
-            TaskProjectionState.WAITING_INPUT -> "$label: waiting for your answer ($completed of ${attempts.size} steps done)."
-            TaskProjectionState.PAUSED -> "$label: paused ($completed of ${attempts.size} steps done)."
-            TaskProjectionState.WORKING -> "$label: working ($completed of ${attempts.size} steps done)."
+            TaskProjectionState.FINISHED -> if (unconfirmed == 0) "$label : terminé ($completed étape(s) sur ${attempts.size})."
+            else "$label : terminé, mais $unconfirmed étape(s) sur ${attempts.size} n’ont pas pu être confirmées."
+            TaskProjectionState.CANCELLED -> "$label : annulé ($completed étape(s) terminée(s) sur ${attempts.size})."
+            TaskProjectionState.FAILED -> "$label : échec de l’exécution ($completed étape(s) terminée(s) sur ${attempts.size})."
+            TaskProjectionState.WAITING_APPROVAL -> "$label : en attente de votre approbation ($completed étape(s) terminée(s) sur ${attempts.size})."
+            TaskProjectionState.WAITING_INPUT -> "$label : en attente de votre réponse ($completed étape(s) terminée(s) sur ${attempts.size})."
+            TaskProjectionState.PAUSED -> "$label : en pause ($completed étape(s) terminée(s) sur ${attempts.size})."
+            TaskProjectionState.WORKING -> "$label : en cours ($completed étape(s) terminée(s) sur ${attempts.size})."
         }
         return TaskStatusProjection(groupId, label, state, completed, attempts.size, statusLine, receipts)
     }
