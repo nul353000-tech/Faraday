@@ -57,7 +57,7 @@ class ReminderCoordinator(
                     "J’ai enregistré le rappel, mais je n’ai pas pu activer son alarme ; il risque donc de ne pas se déclencher : ${e.message}")
             }
             val note = scheduled.honestNote?.let { " $it" }.orEmpty()
-            ExecutionResult(true, "Rappel programmé pour le ${formatReminderTime(atMs, at)} : $clean.$note")
+            ExecutionResult(true, "Rappel programmé : ${formatReminderTime(atMs, at)} — $clean.$note")
         } catch (_: ToolTaskStorageException) {
             ExecutionResult(false, "Je n’ai pas pu enregistrer ce rappel ; rien n’a été programmé.")
         }
