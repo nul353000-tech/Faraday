@@ -45,7 +45,7 @@ internal fun ModelSetup(
     onDownload: () -> Unit,
     onPickGemma: () -> Unit,
     onTest: () -> Unit,
-    onPauseDownload: () -> Unit,
+    onMettre en pauseDownload: () -> Unit,
     onDiscardDownload: () -> Unit
 ) {
     var confirmingDiscard by remember { mutableStateOf(false) }
@@ -53,19 +53,19 @@ internal fun ModelSetup(
         val savedBytes = if (downloading) downloadBytes else partialBytes
         AlertDialog(
             onDismissRequest = { confirmingDiscard = false },
-            title = { Text("Cancel this download?") },
+            title = { Text("Annuler ce téléchargement ?") },
             text = {
                 Text(
-                    "This stops the download and removes the " +
-                        "${formatMegabytes(savedBytes)} MB already saved on this phone. " +
-                        "Pausing instead keeps that progress, so the download can resume where it left off."
+                    "Cela arrête le téléchargement et supprime les " +
+                        "${formatMegabytes(savedBytes)} Mo déjà enregistrés sur ce téléphone. " +
+                        "La mise en pause conserve cette progression et permet de reprendre au même endroit."
                 )
             },
             confirmButton = {
-                TextButton(onClick = { confirmingDiscard = false; onDiscardDownload() }) { Text("Cancel download") }
+                TextButton(onClick = { confirmingDiscard = false; onDiscardDownload() }) { Text("Annuler le téléchargement") }
             },
             dismissButton = {
-                TextButton(onClick = { confirmingDiscard = false }) { Text("Keep it") }
+                TextButton(onClick = { confirmingDiscard = false }) { Text("Conserver") }
             }
         )
     }
@@ -77,13 +77,13 @@ internal fun ModelSetup(
             .padding(24.dp),
         verticalArrangement = Arrangement.Center
     ) {
-        Text("Jarvis setup", style = MaterialTheme.typography.headlineMedium)
+        Text("Configuration de Jarvis", style = MaterialTheme.typography.headlineMedium)
         modelSelector(!testing && !importing)
         Text(
             if (gemmaReady) {
-                "The selected AI model is installed. Check it below to start chatting."
+                "Le modèle d’IA sélectionné est installé. Vérifiez-le ci-dessous pour commencer à discuter."
             } else {
-                "Choose an AI model to use on your phone. Download it here or import its file. Voice prepares its speech models separately."
+                "Choisissez un modèle d’IA pour votre téléphone. Téléchargez-le ici ou importez son fichier. Les modèles vocaux sont préparés séparément."
             },
             modifier = Modifier.padding(top = 12.dp, bottom = 20.dp)
         )
@@ -94,11 +94,11 @@ internal fun ModelSetup(
         ) {
             Text(
                 when {
-                    downloading -> "Downloading and installing…"
-                    !downloadAvailable -> "Use publisher download and import"
-                    gemmaReady -> "Model installed"
-                    paused -> "Resume download"
-                    else -> "Download selected model and voice setup"
+                    downloading -> "Téléchargement et installation…"
+                    !downloadAvailable -> "Télécharger depuis l’éditeur puis importer"
+                    gemmaReady -> "Modèle installé"
+                    paused -> "Reprendre le téléchargement"
+                    else -> "Télécharger le modèle sélectionné et configurer la voix"
                 }
             )
         }
@@ -109,8 +109,8 @@ internal fun ModelSetup(
                 modifier = Modifier.fillMaxWidth().padding(top = 16.dp)
             )
             Text(
-                "${setupPhase(status)} · ${formatMegabytes(downloadBytes)} / ${formatMegabytes(downloadTotalBytes)} MB " +
-                    "(${(progress * 100).toInt()}%) · ${elapsedSeconds}s elapsed",
+                "${setupPhase(status)} · ${formatMegabytes(downloadBytes)} / ${formatMegabytes(downloadTotalBytes)} Mo " +
+                    "(${(progress * 100).toInt()}%) · ${elapsedSeconds}s écoulées",
                 modifier = Modifier.padding(top = 8.dp)
             )
         } else if (downloading) {
@@ -119,8 +119,8 @@ internal fun ModelSetup(
             )
             Text(
                 "${setupPhase(status)} · " +
-                    (if (downloadBytes > 0L) "${formatMegabytes(downloadBytes)} MB processed · " else "") +
-                    "${elapsedSeconds}s elapsed",
+                    (if (downloadBytes > 0L) "${formatMegabytes(downloadBytes)} Mo processed · " else "") +
+                    "${elapsedSeconds}s écoulées",
                 modifier = Modifier.padding(top = 8.dp)
             )
         }
@@ -130,7 +130,7 @@ internal fun ModelSetup(
             Text(status, modifier = Modifier.padding(top = 20.dp))
         }
         if (downloading) {
-            // The transfer's controls live where its progress does: Pause
+            // The transfer's controls live where its progress does: Mettre en pause
             // stops the work and keeps the saved progress; Cancel (behind
             // the confirmation above) stops it and removes that progress.
             Row(
@@ -138,57 +138,57 @@ internal fun ModelSetup(
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 OutlinedButton(
-                    onClick = onPauseDownload,
+                    onClick = onMettre en pauseDownload,
                     modifier = Modifier.weight(1f).testTag("model_setup_pause")
-                ) { Text("Pause") }
+                ) { Text("Mettre en pause") }
                 TextButton(
                     onClick = { confirmingDiscard = true },
                     modifier = Modifier.weight(1f).testTag("model_setup_cancel_download")
-                ) { Text("Cancel download") }
+                ) { Text("Annuler le téléchargement") }
             }
         } else if (paused) {
             Text(
-                "Download paused · ${formatMegabytes(partialBytes)} MB saved on this phone. " +
-                    "Resume picks up where it left off.",
+                "Téléchargement en pause · ${formatMegabytes(partialBytes)} Mo saved on this phone. " +
+                    "La reprise continue là où le téléchargement s’est arrêté.",
                 modifier = Modifier.padding(top = 12.dp)
             )
             TextButton(
                 onClick = { confirmingDiscard = true },
                 modifier = Modifier.testTag("model_setup_cancel_download")
-            ) { Text("Cancel download and remove saved progress") }
+            ) { Text("Annuler le téléchargement and remove saved progress") }
         }
         OutlinedButton(
             onClick = onPickGemma,
             enabled = !testing && !importing && !downloading,
             modifier = Modifier.fillMaxWidth().padding(top = 12.dp)
         ) {
-            Text("Import downloaded model")
+            Text("Importer un modèle téléchargé")
         }
         Button(
             onClick = onTest,
             enabled = ready && !testing && !importing && !downloading,
             modifier = Modifier.fillMaxWidth().padding(top = 20.dp).testTag("model_check")
         ) {
-            Text(if (testing) "Checking selected model…" else "Check selected model")
+            Text(if (testing) "Vérification du modèle sélectionné…" else "Vérifier le modèle sélectionné")
         }
     }
 }
 
 private fun setupPhase(status: String): String = when {
-    status.contains("app storage", ignoreCase = true) -> "Step 1 of 5: checking app storage"
+    status.contains("app storage", ignoreCase = true) -> "Étape 1 sur 5 : vérification du stockage de l’application"
     status.contains("Downloads", ignoreCase = true) || status.contains("exact filename", ignoreCase = true) ->
-        "Step 2 of 5: checking Downloads"
-    status.contains("Importing", ignoreCase = true) -> "Step 3 of 5: importing the existing model"
-    status.contains("Verifying", ignoreCase = true) -> "Step 4 of 5: verifying the model"
-    status.contains("Assembling", ignoreCase = true) -> "Step 3 of 5: assembling the downloaded model"
-    status.contains("Downloading", ignoreCase = true) -> "Downloading the model"
+        "Étape 2 sur 5 : vérification du dossier Téléchargements"
+    status.contains("Importing", ignoreCase = true) -> "Étape 3 sur 5 : importation du modèle existant"
+    status.contains("Verifying", ignoreCase = true) -> "Étape 4 sur 5 : vérification du modèle"
+    status.contains("Assembling", ignoreCase = true) -> "Étape 3 sur 5 : préparation du modèle téléchargé"
+    status.contains("Downloading", ignoreCase = true) -> "Téléchargement du modèle"
     status.contains("Loading ", ignoreCase = true) || status.contains("initializing", ignoreCase = true) ->
-        "Step 5 of 5: initializing the selected model"
+        "Étape 5 sur 5 : initialisation du modèle sélectionné"
     status.contains("Downloading the local Jarvis voice model", ignoreCase = true) ->
-        "Step 2 of 5: downloading Piper"
+        "Étape 2 sur 5 : téléchargement de Piper"
     status.contains("Installing Piper", ignoreCase = true) || status.contains("Piper unpack", ignoreCase = true) ->
-        "Step 3 of 5: unpacking Piper"
-    else -> "Preparing Jarvis"
+        "Étape 3 sur 5 : extraction de Piper"
+    else -> "Préparation de Jarvis"
 }
 
 private fun formatMegabytes(bytes: Long): String =
