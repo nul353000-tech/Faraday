@@ -119,12 +119,12 @@ fun buildReminderWorkflow(message: String, atMs: Long, nowMs: Long): WorkflowDef
     val stepId = UUID.randomUUID().toString()
     return WorkflowDefinition(
         id = UUID.randomUUID().toString(),
-        name = "Reminder: ${clean.take(64)}",
-        description = "One-shot reminder for ${formatReminderTime(atMs, nowMs)}.",
+        name = "Rappel : ${clean.take(64)}",
+        description = "Rappel ponctuel prévu pour le ${formatReminderTime(atMs, nowMs)}.",
         steps = listOf(
             WorkflowStep.Tool(
                 stepId,
-                ActionRequest("post_notification", mapOf("title" to "Reminder", "text" to clean))
+                ActionRequest("post_notification", mapOf("title" to "Rappel", "text" to clean))
             )
         ),
         triggers = listOf(WorkflowTrigger.Reminder(atMs)),
@@ -140,11 +140,11 @@ fun formatReminderTime(atMs: Long, nowMs: Long = System.currentTimeMillis()): St
     val at = Instant.ofEpochMilli(atMs).atZone(zone)
     val today = LocalDate.now(zone)
     val label = when (at.toLocalDate()) {
-        today -> "today"
-        today.plusDays(1) -> "tomorrow"
-        else -> at.format(DateTimeFormatter.ofPattern("MMM d", Locale.US))
+        today -> "aujourd’hui"
+        today.plusDays(1) -> "demain"
+        else -> at.format(DateTimeFormatter.ofPattern("d MMM", Locale.FRANCE))
     }
-    return "$label at ${at.format(DateTimeFormatter.ofPattern("h:mm a", Locale.US))}"
+    return "$label à ${at.format(DateTimeFormatter.ofPattern("HH:mm", Locale.FRANCE))}"
 }
 
 /**
@@ -156,12 +156,12 @@ fun renderSchedule(
     definitions: Map<String, WorkflowDefinition>,
     nowMs: Long = System.currentTimeMillis()
 ): String {
-    if (occurrences.isEmpty()) return "Nothing is scheduled right now."
+    if (occurrences.isEmpty()) return "Aucun rappel ni aucune routine n’est programmé pour le moment."
     val shown = occurrences.take(10)
     val lines = shown.map { occurrence ->
-        val name = definitions[occurrence.workflowId]?.name ?: "a routine"
-        "${formatReminderTime(occurrence.scheduledForMs, nowMs)} - $name"
+        val name = definitions[occurrence.workflowId]?.name ?: "une routine"
+        "${formatReminderTime(occurrence.scheduledForMs, nowMs)} — $name"
     }
-    val more = if (occurrences.size > shown.size) "\n…and ${occurrences.size - shown.size} more." else ""
-    return "Here is what is scheduled:\n" + lines.joinToString("\n") + more
+    val more = if (occurrences.size > shown.size) "\n… et ${occurrences.size - shown.size} autre(s)." else ""
+    return "Voici ce qui est programmé :\n" + lines.joinToString("\n") + more
 }
