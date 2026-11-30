@@ -264,7 +264,7 @@ fun resolveSetupBindings(definition: WorkflowDefinition, values: Map<String, Str
         triggers = definition.triggers.map(::resolveTrigger),
         steps = definition.steps.map(::resolveStep)
     )
-    require(missing.isEmpty()) { "Setup values still missing: ${missing.sorted().joinToString(", ")}" }
+    require(missing.isEmpty()) { "Valeurs de configuration encore manquantes : ${missing.sorted().joinToString(", ")}" }
     return resolved
 }
 
@@ -563,7 +563,7 @@ private fun describeExportStep(step: WorkflowStep, path: String, indent: String)
             val args = step.request.arguments.entries.joinToString(", ") { (k, v) -> "$k=\"$v\"" }
             listOf("$indent$path : outil ${step.request.name}($args)")
         }
-        is WorkflowStep.Branch -> listOf("$indent$path : branchee (${describeExportCondition(step.condition)})") +
+        is WorkflowStep.Branch -> listOf("$indent$path : branche (${describeExportCondition(step.condition)})") +
             step.thenSteps.flatMapIndexed { i, s -> describeExportStep(s, "$path.then[$i]", "$indent  ") } +
             step.elseSteps.flatMapIndexed { i, s -> describeExportStep(s, "$path.else[$i]", "$indent  ") }
         is WorkflowStep.Wait -> listOf("$indent$path : attente ${describeExportWait(step.wait)}")
@@ -687,7 +687,7 @@ private fun redactScriptLiterals(
                 n++
                 val placeholder = bind(
                     "script_literal_$n",
-                    "Redacted text inside an on-phone script — fill in after import.",
+                    "Texte masqué dans un script exécuté sur le téléphone — à renseigner après l’importation.",
                     secretByName || tokenLike || '@' in literal,
                     literal
                 )
