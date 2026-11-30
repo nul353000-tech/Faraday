@@ -99,7 +99,7 @@ internal fun OneTapInstall(
                     modifier = Modifier.fillMaxWidth()
                 )
                 Text(
-                    "${oneTapMegabytes(downloadBytes)} / ${oneTapMegabytes(downloadTotalBytes)} MB " +
+                    "${oneTapMegabytes(downloadBytes)} / ${oneTapMegabytes(downloadTotalBytes)} Mo " +
                         "(${(progress * 100).toInt()}%)",
                     modifier = Modifier.padding(top = 8.dp)
                 )
