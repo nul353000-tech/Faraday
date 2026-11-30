@@ -108,12 +108,12 @@ internal fun rememberBenchmarkExport(report: PipelineBenchmarkReport, replies: C
                     } else if (payload.toByteArray(Charsets.UTF_8).size > 400_000) {
                         onStatus("Le rapport complet est trop volumineux pour le presse-papiers. Utilisez « Copier le rapport » pour le copier en plusieurs parties numérotées, ou enregistrez/partagez le rapport complet.")
                     } else {
-                        context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Jarvis redacted benchmarks", payload))
+                        context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Benchmarks anonymisés de Jarvis", payload))
                         onStatus("Rapport ${format.name} anonymisé copié.")
                     }
                     "share" -> {
                         val intent = withContext(Dispatchers.IO) { BenchmarkExportFiles.share(context, format, payload) }
-                        context.startActivity(Intent.createChooser(intent, "Share redacted benchmark report"))
+                        context.startActivity(Intent.createChooser(intent, "Partager le rapport de benchmark anonymisé"))
                         onStatus("Le menu de partage est ouvert. Choisissez une destination ; Jarvis ne peut pas vérifier l’envoi.")
                     }
                 }
@@ -144,7 +144,7 @@ internal fun BenchmarkExportControls(state: BenchmarkExportState) {
                 listOf(BenchmarkExportFormat.JSON, BenchmarkExportFormat.CSV).forEach { format ->
                     TextButton(onClick = { state.export(format, action) }, enabled = !state.busy,
                         modifier = Modifier.testTag("pipeline_benchmark_${action}_${format.extension}")) {
-                        Text("${action.replaceFirstChar(Char::uppercase)} ${format.name}")
+                        Text("${when (action) { "copy" -> "Copier"; "save" -> "Enregistrer"; "share" -> "Partager"; else -> action }} ${format.name}")
                     }
                 }
             }
@@ -174,7 +174,7 @@ internal fun BenchmarkExportDialog(state: BenchmarkExportState, onStatus: (Strin
                 context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Partie ${state.partIndex + 1} du rapport Jarvis", state.parts[state.partIndex]))
                 state.copiedParts = state.copiedParts + state.partIndex
                 onStatus("Partie ${state.partIndex + 1} sur ${state.parts.size} du rapport copiée.")
-            } catch (_: Exception) { onStatus("Could not copy this part. Enregistrer en TXT or Partager en TXT instead.") }
+            } catch (_: Exception) { onStatus("Impossible de copier cette partie. Enregistrez le fichier TXT ou partagez-le.") }
         }, modifier = Modifier.testTag("pipeline_benchmark_part_copy")) { Text("Copier la partie ${state.partIndex + 1}") } },
         dismissButton = { TextButton(onClick = state.dismissParts, modifier = Modifier.testTag("pipeline_benchmark_parts_done")) { Text("Terminé") } })
 }
