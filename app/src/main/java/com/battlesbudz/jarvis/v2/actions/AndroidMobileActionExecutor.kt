@@ -72,7 +72,7 @@ class AndroidMobileActionExecutor(
                 BatteryManager.BATTERY_PROPERTY_CAPACITY
             )
             if (percent == null || percent !in 0..100) {
-                ExecutionResult(false, "Battery status is unavailable.")
+                ExecutionResult(false, "L’état de la batterie est indisponible.")
             } else {
                 ExecutionResult.battery(percent)
             }
@@ -81,15 +81,15 @@ class AndroidMobileActionExecutor(
             val audioManager = context.getSystemService(AudioManager::class.java)
             val max = audioManager?.getStreamMaxVolume(AudioManager.STREAM_MUSIC) ?: 0
             if (max == 0) {
-                ExecutionResult(false, "Media volume is unavailable.")
+                ExecutionResult(false, "Le volume multimédia est indisponible.")
             } else {
                 val target = round(max * action.level / 100.0).toInt()
                 audioManager.setStreamVolume(AudioManager.STREAM_MUSIC, target, 0)
                 val actual = audioManager.getStreamVolume(AudioManager.STREAM_MUSIC)
                 if (actual != target) {
-                    ExecutionResult(false, "Android did not apply the requested media volume.")
+                    ExecutionResult(false, "Android n’a pas appliqué le niveau de volume multimédia demandé.")
                 } else {
-                    ExecutionResult(true, "Media volume set to ${action.level} percent.")
+                    ExecutionResult(true, "Volume multimédia réglé à ${action.level} %.")
                 }
             }
         }
@@ -98,13 +98,13 @@ class AndroidMobileActionExecutor(
             action.packageNameHint
         )) {
             is AppResolution.NotFound ->
-                ExecutionResult(false, "I could not find an installed app named ${resolution.requestedName}.")
+                ExecutionResult(false, "Je n’ai trouvé aucune application installée nommée ${resolution.requestedName}.")
             is AppResolution.Ambiguous ->
                 ExecutionResult(
                     false,
                     "I found multiple apps matching ${resolution.requestedName}: " +
                         resolution.matches.joinToString { it.label } +
-                        ". Please specify one."
+                        ". Veuillez préciser laquelle vous souhaitez ouvrir."
                 )
             is AppResolution.Found -> {
                 val launchIntent = Intent().setClassName(
@@ -121,7 +121,7 @@ class AndroidMobileActionExecutor(
         is MobileAction.MediaControl -> {
             val audioManager = context.getSystemService(AudioManager::class.java)
             if (audioManager == null) {
-                ExecutionResult(false, "Media control is unavailable.")
+                ExecutionResult(false, "Le contrôle multimédia est indisponible.")
             } else {
                 val keyCode = when (action.action) {
                     MediaControlAction.PLAY -> KeyEvent.KEYCODE_MEDIA_PLAY
@@ -142,7 +142,7 @@ class AndroidMobileActionExecutor(
                 // dispatch honestly rather than claiming a playback state change.
                 ExecutionResult(
                     true,
-                    "Sent ${action.action.label} command to the active media session."
+                    "Commande « ${action.action.label} » envoyée à la session multimédia active."
                 )
             }
         }
@@ -178,8 +178,8 @@ class AndroidMobileActionExecutor(
             targetId = action.targetId,
             token = action.token,
             requireNode = { node ->
-                if (!node.clickable) "Target ${node.id} (\"${node.label}\") is not tappable. " +
-                    "Pick a button from the latest screen_observe result." else null
+                if (!node.clickable) "Cible ${node.id} (\"${node.label}\") ne peut pas être activée. " +
+                    "Choisissez un bouton dans le dernier résultat de screen_observe." else null
             },
             perform = { bridge, node -> bridge.tap(node) },
             successText = { node -> "Tapped \"${node.label}\"." }
@@ -189,28 +189,28 @@ class AndroidMobileActionExecutor(
             targetId = action.targetId,
             token = action.token,
             requireNode = { node ->
-                if (!node.scrollable) "Target ${node.id} (\"${node.label}\") is not scrollable. " +
-                    "Pick a list from the latest screen_observe result." else null
+                if (!node.scrollable) "Cible ${node.id} (\"${node.label}\") ne peut pas défiler. " +
+                    "Choisissez une liste dans le dernier résultat de screen_observe." else null
             },
             perform = { bridge, node -> bridge.scroll(node, action.direction) },
-            successText = { node -> "Scrolled \"${node.label}\" ${action.direction.key}." }
+            successText = { node -> "Défilement effectué : \"${node.label}\" ${action.direction.key}." }
         )
         is MobileAction.ScreenType -> dispatchScreenMutation(
             verb = "type into",
             targetId = action.targetId,
             token = action.token,
             requireNode = { node ->
-                if (!node.editable) "Target ${node.id} (\"${node.label}\") is not an editable field. " +
+                if (!node.editable) "Cible ${node.id} (\"${node.label}\") is not an editable field. " +
                     "Pick a field from the latest screen_observe result." else null
             },
             perform = { bridge, node -> bridge.type(node, action.text) },
-            successText = { node -> "Typed into \"${node.label}\"." }
+            successText = { node -> "Texte saisi dans \"${node.label}\"." }
         )
         is MobileAction.CreateReminder -> {
             val bridge = scheduling
             if (bridge == null) {
                 onDiagnostic("create_reminder result=unavailable reason=no_scheduling_bridge")
-                ExecutionResult(false, "Reminders are unavailable right now, so nothing was scheduled.")
+                ExecutionResult(false, "Les rappels sont indisponibles pour le moment ; rien n’a été programmé.")
             } else {
                 val result = bridge.createReminder(action.message, action.atMs)
                 onDiagnostic("create_reminder result=${result.succeeded} message=${result.message.take(80)}")
@@ -221,7 +221,7 @@ class AndroidMobileActionExecutor(
             val bridge = scheduling
             if (bridge == null) {
                 onDiagnostic("show_schedule result=unavailable reason=no_scheduling_bridge")
-                ExecutionResult(false, "I couldn't read the schedule right now.")
+                ExecutionResult(false, "Je n’ai pas pu consulter le planning pour le moment.")
             } else {
                 bridge.describeSchedule()
             }
@@ -230,7 +230,7 @@ class AndroidMobileActionExecutor(
             val bridge = sandboxRun
             if (bridge == null) {
                 onDiagnostic("run_in_sandbox result=unavailable reason=no_sandbox_bridge")
-                ExecutionResult(false, "The sandbox isn't wired into this action path, so I didn't run anything.")
+                ExecutionResult(false, "L’environnement isolé n’est pas relié à ce parcours d’action ; aucune commande n’a été exécutée.")
             } else {
                 // Blocking run (up to the D4 timeout); the pipeline invokes
                 // the executor off the main thread.
@@ -242,16 +242,16 @@ class AndroidMobileActionExecutor(
         is MobileAction.PostNotification -> {
             val posted = ReminderNotification.post(context, action.title, action.text)
             onDiagnostic("post_notification result=$posted title=${action.title.take(40)}")
-            if (posted) ExecutionResult(true, "Posted the reminder notification.")
+            if (posted) ExecutionResult(true, "Notification de rappel affichée.")
             else ExecutionResult(false,
-                "I couldn't post the reminder notification: notifications are disabled or permission was denied.")
+                "Je n’ai pas pu afficher la notification de rappel : les notifications sont désactivées ou l’autorisation a été refusée.")
         }
         // Browse actions are owned by AndroidBrowserExecutor, which decorates this
         // executor in the runtime composition root. Reaching here means the decorator
         // is absent, so fail closed with an honest receipt instead of dropping the action.
         else -> ExecutionResult(
             false,
-            "The internal browser isn't wired into this action path, so I couldn't do that."
+            "Le navigateur intégré n’est pas relié à ce parcours d’action ; je n’ai pas pu effectuer cette opération."
         )
     }
 
@@ -341,11 +341,11 @@ class AndroidMobileActionExecutor(
     } catch (error: android.content.ActivityNotFoundException) {
         onDiagnostic("App launch result=platform_rejected type=ActivityNotFoundException label=$label")
         verifiedLaunchReceipt(label, route,
-            platformError = error.message ?: "Android rejected the launch.")
+            platformError = error.message ?: "Android a refusé le lancement.")
     } catch (error: SecurityException) {
         onDiagnostic("App launch result=platform_rejected type=SecurityException label=$label")
         verifiedLaunchReceipt(label, route,
-            platformError = error.message ?: "Android rejected the launch.")
+            platformError = error.message ?: "Android a refusé le lancement.")
     }
 
     /**
@@ -386,7 +386,7 @@ class AndroidMobileActionExecutor(
         val observation = screenBridge.observe()
         if (observation == null) {
             onDiagnostic("screen_observe result=empty")
-            return ExecutionResult(false, "I could not read the current screen. Nothing was tapped or typed.")
+            return ExecutionResult(false, "Je n’ai pas pu lire l’écran actuel. Aucun appui ni aucune saisie n’a été effectué.")
         }
         val token = screenSession.recordObservation(observation)
         onDiagnostic("screen_observe result=observed nodes=${observation.nodes.size} pkg=${observation.packageName}")
@@ -409,7 +409,7 @@ class AndroidMobileActionExecutor(
     ): ExecutionResult {
         when (screenSession.dispatchGate()) {
             DispatchGate.Stopped ->
-                return ExecutionResult(false, "The screen task was stopped.")
+                return ExecutionResult(false, "La tâche de contrôle de l’écran a été arrêtée.")
             DispatchGate.NeedsAdmission ->
                 return ExecutionResult(
                     false,
@@ -428,7 +428,7 @@ class AndroidMobileActionExecutor(
                 // design and the mutation below is rejected as stale.
                 val fresh = screenBridge.observe()
                 if (fresh == null) {
-                    return ExecutionResult(false, "I could not read the current screen after you stopped touching it.")
+                    return ExecutionResult(false, "Je n’ai pas pu lire l’écran après que vous avez cessé de le toucher.")
                 }
                 screenSession.recordObservation(fresh)
                 onDiagnostic("screen_$verb result=reobserved nodes=${fresh.nodes.size} pkg=${fresh.packageName}")
@@ -456,7 +456,7 @@ class AndroidMobileActionExecutor(
         } catch (_: SecurityException) {
             return ExecutionResult(
                 ExecutionResult.Outcome.DENIED_PERMISSION,
-                "Android denied the screen $verb."
+                "Android a refusé l’action sur l’écran : $verb."
             )
         }
         // performAction returns whether Android performed the action, so the
