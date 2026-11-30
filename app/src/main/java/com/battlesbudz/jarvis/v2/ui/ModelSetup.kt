@@ -119,7 +119,7 @@ internal fun ModelSetup(
             )
             Text(
                 "${setupPhase(status)} · " +
-                    (if (downloadBytes > 0L) "${formatMegabytes(downloadBytes)} Mo processed · " else "") +
+                    (if (downloadBytes > 0L) "${formatMegabytes(downloadBytes)} Mo traités · " else "") +
                     "${elapsedSeconds}s écoulées",
                 modifier = Modifier.padding(top = 8.dp)
             )
@@ -148,14 +148,14 @@ internal fun ModelSetup(
             }
         } else if (paused) {
             Text(
-                "Téléchargement en pause · ${formatMegabytes(partialBytes)} Mo saved on this phone. " +
+                "Téléchargement en pause · ${formatMegabytes(partialBytes)} Mo enregistrés sur ce téléphone. " +
                     "La reprise continue là où le téléchargement s’est arrêté.",
                 modifier = Modifier.padding(top = 12.dp)
             )
             TextButton(
                 onClick = { confirmingDiscard = true },
                 modifier = Modifier.testTag("model_setup_cancel_download")
-            ) { Text("Annuler le téléchargement and remove saved progress") }
+            ) { Text("Annuler le téléchargement et supprimer la progression enregistrée") }
         }
         OutlinedButton(
             onClick = onPickGemma,
