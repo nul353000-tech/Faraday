@@ -35,13 +35,13 @@ internal fun VisionServerSettingsSection(enabled: Boolean) {
     var message by remember { mutableStateOf("") }
     var testing by remember { mutableStateOf(false) }
     Column {
-        Text("Phone Inference server", style = MaterialTheme.typography.titleMedium)
+        Text("Serveur Phone Inference", style = MaterialTheme.typography.titleMedium)
         Text(
-            "Send chat photos to the Phone Inference app on this phone instead of running vision " +
-                "inside Faraday. Start the server in that app, then paste its X-Vision-Token here.",
+            "Envoyer les photos de la conversation à l’application Phone Inference de ce téléphone au lieu d’exécuter la vision " +
+                "dans Faraday. Démarrez le serveur dans cette application, puis collez ici son jeton X-Vision-Token.",
             style = MaterialTheme.typography.bodySmall
         )
-        Text("Vision source: ${if (useServer) "Phone Inference server" else "Built-in (in-process)"}")
+        Text("Vision source: ${if (useServer) "Serveur Phone Inference" else "Built-in (in-process)"}")
         TextButton(
             enabled = enabled,
             modifier = Modifier.testTag("vision_server_toggle"),
@@ -55,7 +55,7 @@ internal fun VisionServerSettingsSection(enabled: Boolean) {
                     "Built-in vision will handle the next photo you send."
                 }
             }
-        ) { Text(if (useServer) "Use built-in vision" else "Use Phone Inference server") }
+        ) { Text(if (useServer) "Utiliser la vision intégrée" else "Utiliser le serveur Phone Inference") }
         OutlinedTextField(
             value = token,
             onValueChange = { token = it },
@@ -68,9 +68,9 @@ internal fun VisionServerSettingsSection(enabled: Boolean) {
             modifier = Modifier.testTag("vision_server_save_token"),
             onClick = {
                 VisionServerSettings.setToken(context, token)
-                message = "Token saved. It is used the next time a photo goes to the server."
+                message = "Jeton enregistré. Il sera utilisé lors du prochain envoi d’une photo au serveur."
             }
-        ) { Text("Save token") }
+        ) { Text("Enregistrer le jeton") }
         TextButton(
             enabled = enabled && !testing,
             modifier = Modifier.testTag("vision_server_test"),
@@ -89,9 +89,9 @@ internal fun VisionServerSettingsSection(enabled: Boolean) {
                         // confirming the server is up do we require the token for /detect.
                         val health = PhoneVisionClient().health()
                         if (savedToken.isBlank()) {
-                            message = "Server reachable: ${health.model} (version ${health.version}). " +
-                                "Token is empty — paste the X-Vision-Token from the Phone Inference app. " +
-                                "Photos need it; the reachability test does not."
+                            message = "Serveur accessible : ${health.model} (version ${health.version}). " +
+                                "Le jeton est vide — collez le X-Vision-Token fourni par l’application Phone Inference. " +
+                                "Il est nécessaire pour les photos, mais pas pour tester l’accessibilité du serveur."
                             return@launch
                         }
                         // Verify the full detect path with a 1x1 test image, not just /health.
@@ -101,19 +101,19 @@ internal fun VisionServerSettingsSection(enabled: Boolean) {
                             android.util.Base64.DEFAULT
                         )
                         val snapshot = PhoneVisionClient().detect(testImage, savedToken)
-                        message = "Server reachable: ${health.model} (version ${health.version}). " +
-                            "Detect test passed (${snapshot.detections.size} detections, ${snapshot.totalMs.toLong()} ms). " +
-                            "Token saved." +
-                            if (useServer) " Photos will go to the server."
+                        message = "Serveur accessible : ${health.model} (version ${health.version}). " +
+                            "Test de détection réussi (${snapshot.detections.size} détections, ${snapshot.totalMs.toLong()} ms). " +
+                            "Jeton enregistré." +
+                            if (useServer) " Les photos seront envoyées au serveur."
                             else " Turn on \"Use Phone Inference server\" to send photos there."
                     } catch (error: Throwable) {
-                        message = "Server test failed: ${error.message?.take(200) ?: "unknown error"}"
+                        message = "Échec du test du serveur : ${error.message?.take(200) ?: "erreur inconnue"}"
                     } finally {
                         testing = false
                     }
                 }
             }
-        ) { Text(if (testing) "Testing…" else "Test connection") }
+        ) { Text(if (testing) "Test en cours…" else "Tester la connexion") }
         if (message.isNotBlank()) Text(message, style = MaterialTheme.typography.bodySmall)
     }
 }
