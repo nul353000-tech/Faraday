@@ -55,7 +55,7 @@ internal fun ModelSelectionSection(
         var reliabilityProgress by remember { mutableStateOf<String?>(null) }
         var reliabilityRevision by remember { mutableStateOf(0) }
         // reliabilityRevision is read to refresh scores after a run completes.
-        val toolCapableInstallé = rememberToolCapableInstallé(state, storageRevision, reliabilityRevision)
+        val toolCapableInstalled = rememberToolCapableInstalled(state, storageRevision, reliabilityRevision)
         val canBrowse = !state.modelImportRunning
         val canManage = enabled && !state.smokeTestRunning && !state.modelImportRunning
         val storedBytes = remember(state.selectedModel, storageRevision, state.modelImportRunning, state.modelDownloadRunning) {
@@ -74,7 +74,7 @@ internal fun ModelSelectionSection(
         ModelCompatibilityLabel(state.selectedModel)
         if (expanded && canBrowse) ModelBrowser(
             phone = phone, selectedId = state.selectedModel.id,
-            isInstallé = { state.store.hasModel(it) },
+            isInstalled = { state.store.hasModel(it) },
             benchmarkStore = benchmarkStore,
             selectionEnabled = canManage,
             downloadingId = state.downloadingModelId,
@@ -204,12 +204,12 @@ internal fun ModelSelectionSection(
         // verified, gate released afterwards.
         if (!simplified) {
         OutlinedButton(
-            enabled = canManage && !state.modelDownloadRunning && !reliabilityRunning && toolCapableInstallé.isNotEmpty(),
+            enabled = canManage && !state.modelDownloadRunning && !reliabilityRunning && toolCapableInstalled.isNotEmpty(),
             onClick = {
                 reliabilityRunning = true
                 reliabilityProgress = "Démarrage du contrôle de fiabilité…"
                 state.runReliabilityCheck(
-                    toolCapableInstallé,
+                    toolCapableInstalled,
                     reliabilityStore,
                     onProgress = { progress ->
                         withContext(Dispatchers.Main) {
@@ -257,23 +257,23 @@ internal fun ModelSelectionSection(
 }
 
 /**
- * Installé tool-capable models: a pure function of current installation
+ * Installed tool-capable models: a pure function of current installation
  * state, so download/import completion events refresh the list.
  */
-internal fun toolCapableInstalléSpecs(
+internal fun toolCapableInstalledSpecs(
     specs: List<LocalModelSpec>,
-    isInstallé: (LocalModelSpec) -> Boolean
-): List<LocalModelSpec> = specs.filter { it.supportsTools && isInstallé(it) }
+    isInstalled: (LocalModelSpec) -> Boolean
+): List<LocalModelSpec> = specs.filter { it.supportsTools && isInstalled(it) }
 
 /**
- * Installé tool-capable models, recomputed whenever installation state may
+ * Installed tool-capable models, recomputed whenever installation state may
  * have changed. Download/import completion flips
  * [ModelSetupState.downloadingModelId] and [ModelSetupState.modelImportRunning],
  * so newly installed models appear in the check's target list without a
  * manual refresh — they can no longer be silently skipped.
  */
 @Composable
-internal fun rememberToolCapableInstallé(
+internal fun rememberToolCapableInstalled(
     state: ModelSetupState,
     storageRevision: Int,
     reliabilityRevision: Int
@@ -281,5 +281,5 @@ internal fun rememberToolCapableInstallé(
     state.selectedModel, storageRevision, reliabilityRevision,
     state.downloadingModelId, state.modelImportRunning
 ) {
-    toolCapableInstalléSpecs(ModelCatalog.all, state.store::hasModel)
+    toolCapableInstalledSpecs(ModelCatalog.all, state.store::hasModel)
 }
