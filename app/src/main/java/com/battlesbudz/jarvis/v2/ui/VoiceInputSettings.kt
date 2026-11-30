@@ -31,22 +31,22 @@ internal fun VoiceInputSettings(enabled: Boolean, onBusy: (Boolean) -> Unit) {
     DisposableEffect(Unit) { onDispose { onBusy(false) } }
     var task by remember { mutableStateOf<Job?>(null) }
     Column {
-        Text("Voice input: ${inputMode.label}")
+        Text("Entrée vocale : ${inputMode.label}")
         VoiceInputMode.entries.forEach { mode ->
             TextButton(enabled = enabled && !busy && inputMode != mode, onClick = {
                 VoiceInputMode.select(context, mode); inputMode = mode
-                message = "${mode.label} will apply to the next captured turn."
-            }) { Text("Use ${mode.label}") }
+                message = "${mode.label} sera utilisé lors de la prochaine interaction vocale."
+            }) { Text("Utiliser : ${mode.label}") }
         }
         if (inputMode == VoiceInputMode.GEMMA_AUDIO) {
-            Text("Experimental: Gemma answers from your recording. Use speech recognition mode for phone actions. Captions are display-only. Requests longer than 28 seconds are rejected with a request to speak in shorter parts.", style = MaterialTheme.typography.bodySmall)
+            Text("Expérimental : Gemma répond à partir de votre enregistrement. Utilisez le mode de reconnaissance vocale pour les actions sur le téléphone. Les sous-titres sont uniquement informatifs. Les demandes de plus de 28 secondes sont refusées ; veuillez parler par segments plus courts.", style = MaterialTheme.typography.bodySmall)
             ExposedDropdownMenuBox(expanded = captionMenuOpen, onExpandedChange = { captionMenuOpen = enabled && !busy && it }) {
                 OutlinedTextField(
-                    value = captionEngine?.label ?: "Off",
+                    value = captionEngine?.label ?: "Désactivé",
                     onValueChange = {},
                     readOnly = true,
                     enabled = enabled && !busy,
-                    label = { Text("Caption engine") },
+                    label = { Text("Moteur de sous-titrage") },
                     trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = captionMenuOpen) },
                     modifier = Modifier.testTag("gemma_caption_engine").menuAnchor(androidx.compose.material3.MenuAnchorType.PrimaryNotEditable)
                 )
@@ -59,19 +59,19 @@ internal fun VoiceInputSettings(enabled: Boolean, onBusy: (Boolean) -> Unit) {
                                 AsrEngine.WHISPER_NPU -> "whisper_npu"
                                 AsrEngine.WHISPER -> "whisper"
                             }}"),
-                            text = { Text(engine?.label ?: "Off") },
+                            text = { Text(engine?.label ?: "Désactivé") },
                             onClick = {
                                 VoiceInputMode.captionEngine(context, engine); captionEngine = engine
                                 captionMenuOpen = false
-                                message = "${engine?.label ?: "Off"} captions will apply to the next captured turn."
+                                message = "${engine?.label ?: "Désactivé"} captions will apply to the next captured turn."
                             }
                         )
                     }
                 }
             }
-            Text("Turn captions off to skip all Whisper loading and recognition.", style = MaterialTheme.typography.bodySmall)
+            Text("Désactivez les sous-titres pour éviter tout chargement et toute reconnaissance par Whisper.", style = MaterialTheme.typography.bodySmall)
         }
-        Text("Speech recognition: ${selected.label}")
+        Text("Reconnaissance vocale : ${selected.label}")
         AsrEngine.entries.forEach { engine ->
             TextButton(enabled = enabled && !busy && selected != engine, onClick = {
                 busy = true
@@ -79,19 +79,19 @@ internal fun VoiceInputSettings(enabled: Boolean, onBusy: (Boolean) -> Unit) {
                     try {
                         engine.prepare(context) { value -> scope.launch { message = value } }
                         AsrEngine.select(context, engine); selected = engine
-                        message = if (engine == AsrEngine.WHISPER_NPU) "Whisper will try Snapdragon NPU on the next call, with CPU fallback if unavailable."
-                            else "${engine.label} will handle your next voice call."
-                    } catch (cancelled: CancellationException) { throw cancelled }
-                    catch (error: Throwable) { message = error.message ?: "Download failed" }
+                        message = if (engine == AsrEngine.WHISPER_NPU) "Whisper essaiera d’utiliser le NPU Snapdragon lors du prochain appel, avec un repli sur le processeur si nécessaire."
+                            else "${engine.label} sera utilisé lors de votre prochain appel vocal."
+                    } catch (cancelled: AnnulerlationException) { throw cancelled }
+                    catch (error: Throwable) { message = error.message ?: "Échec du téléchargement" }
                     finally { busy = false }
                 }
             }) { Text("Use ${engine.label}") }
         }
-        Text("Whisper transcribes your voice on this phone; the Snapdragon NPU option falls back to CPU when acceleration is unavailable.", style = MaterialTheme.typography.bodySmall)
+        Text("Whisper transcrit votre voix directement sur ce téléphone. L’option NPU Snapdragon utilise le processeur si l’accélération matérielle n’est pas disponible.", style = MaterialTheme.typography.bodySmall)
         // Smart Turn endpointing and microphone noise reduction run
         // automatically and intentionally have no Settings presence
         // (2026-10-22 simplification: no status lines, toggles, or downloads).
-        if (busy) TextButton(onClick = { task?.cancel(); message = "Stopped." }) { Text("Cancel") }
+        if (busy) TextButton(onClick = { task?.cancel(); message = "Arrêté." }) { Text("Annuler") }
         if (message.isNotBlank()) Text(message, style = MaterialTheme.typography.bodySmall)
     }
 }
