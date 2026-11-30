@@ -19,8 +19,8 @@ import androidx.compose.ui.unit.dp
  *
  * The six header actions used to stack in three rows under the wisp
  * presence, pushing the transcript down. They now flank the presence in
- * the app frame's top band: Memory / Conversations / Metrics on the left,
- * Settings / Private / New on the right, in the same Material3 TextButton
+ * the app frame's top band: Mémoire / Conversations / Statistiques on the left,
+ * Paramètres / Privé / Nouveau on the right, in the same Material3 TextButton
  * style as the old rows. The band is stateless: JarvisApp owns the state
  * and hands the screen's own callbacks in, so every action keeps its exact
  * previous behavior and destination. The side columns share equal weight
@@ -38,41 +38,41 @@ internal fun ChatHeaderBand(
     privateEnabled: Boolean,
     newEnabled: Boolean,
     metricsVisible: Boolean,
-    onOpenMemory: () -> Unit,
-    onOpenSettings: () -> Unit,
+    onOpenMémoire: () -> Unit,
+    onOpenParamètres: () -> Unit,
     onOpenHistory: () -> Unit,
-    onNewPrivateConversation: () -> Unit,
-    onNewConversation: () -> Unit,
-    onOpenMetrics: () -> Unit,
+    onNouveauPrivéConversation: () -> Unit,
+    onNouveauConversation: () -> Unit,
+    onOpenStatistiques: () -> Unit,
     presence: @Composable () -> Unit,
 ) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
         Column(Modifier.weight(1f), horizontalAlignment = Alignment.Start) {
-            TextButton(enabled = memoryEnabled, onClick = onOpenMemory,
+            TextButton(enabled = memoryEnabled, onClick = onOpenMémoire,
                 modifier = Modifier.testTag("memory_open")) {
-                Text("Memory", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                Text("Mémoire", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
             }
             TextButton(enabled = conversationsEnabled, onClick = onOpenHistory) {
                 Text("Conversations", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
             }
             if (metricsVisible) {
-                TextButton(onClick = onOpenMetrics,
+                TextButton(onClick = onOpenStatistiques,
                     modifier = Modifier.testTag("conversation_metrics_open")) {
-                    Text("Metrics", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                    Text("Statistiques", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
         Box(Modifier.weight(2f)) { presence() }
         Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
-            TextButton(enabled = settingsEnabled, onClick = onOpenSettings) {
-                Text("Settings", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+            TextButton(enabled = settingsEnabled, onClick = onOpenParamètres) {
+                Text("Paramètres", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
             }
-            TextButton(enabled = privateEnabled, onClick = onNewPrivateConversation,
+            TextButton(enabled = privateEnabled, onClick = onNouveauPrivéConversation,
                 modifier = Modifier.testTag("new_private_chat")) {
-                Text("Private", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                Text("Privé", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
             }
-            TextButton(enabled = newEnabled, onClick = onNewConversation) {
-                Text("New", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+            TextButton(enabled = newEnabled, onClick = onNouveauConversation) {
+                Text("Nouveau", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
             }
         }
     }
