@@ -124,7 +124,7 @@ internal object VoiceCallOverlay {
                             }
                         }
                     } else if (canStart) {
-                        TextButton(onClick = onStart, modifier = Modifier.testTag("voice_start")) { Text("Start") }
+                        TextButton(onClick = onStart, modifier = Modifier.testTag("voice_start")) { Text("Démarrer") }
                     } else Text("…", modifier = Modifier.padding(12.dp))
                     if (stopReplyAvailable) TextButton(onClick = onStopReply,
                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
