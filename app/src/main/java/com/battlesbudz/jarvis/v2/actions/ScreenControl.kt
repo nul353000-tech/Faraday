@@ -83,7 +83,7 @@ data class ScreenObservation(
             appendLine("[${node.id}] ${node.role} \"${node.label.take(60)}\" (${node.bounds})")
         }
         if (nodes.size > maxNodes) appendLine("... ${nodes.size - maxNodes} éléments supplémentaires omis")
-        append("observation token: $token")
+        append("jeton d’observation : $token")
     }
 }
 
