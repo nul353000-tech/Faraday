@@ -411,9 +411,9 @@ fun exportWorkflow(
             val wait = step.wait
             if (wait is WorkflowWait.Event && wait.kind == WorkflowEventKind.LOCATION) {
                 throw IllegalArgumentException(
-                    "Cannot export: $path waits for a saved location, and location " +
-                        "coordinates must not leave the device. A location wait has no " +
-                        "honest degraded form — remove it (or replace it) before exporting."
+                    "Exportation impossible : $path attend un emplacement enregistré, et les coordonnées " +
+                        "ne doivent pas quitter l’appareil. Une attente liée à un emplacement ne peut pas être " +
+                        "exportée de manière sûre ; supprimez-la ou remplacez-la avant l’exportation."
                 )
             }
             step
@@ -457,8 +457,8 @@ fun exportWorkflow(
             // workflow still runs); the importer adds their own location.
             val placeholder = bind(
                 "location_trigger",
-                "This workflow fired when entering a saved location; the coordinates " +
-                    "were removed for privacy. Add your own location trigger after import.",
+                "Ce workflow s’est déclenché à l’entrée dans un emplacement enregistré ; les coordonnées " +
+                    "ont été supprimées pour protéger la vie privée. Ajoutez votre propre déclencheur de lieu après l’importation.",
                 sensitive = false,
                 value = "${trigger.latitude},${trigger.longitude},${trigger.radiusMeters}"
             )
