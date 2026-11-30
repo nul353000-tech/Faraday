@@ -429,7 +429,7 @@ internal class ServiceScreenBridge(
         return try {
             val windowManager = service.getSystemService(WindowManager::class.java) ?: return false
             val button = Button(service).apply {
-                text = "Stop: ${taskLabel.take(24)}"
+                text = "Arrêter : ${taskLabel.take(24)}"
                 setOnClickListener {
                     ScreenControlService.sharedSession.requestStop()
                     hideStopOverlay()
