@@ -290,7 +290,7 @@ internal fun CallVideoPreview(modifier: Modifier = Modifier) {
                     ) {
                         "Caméra indisponible — audio uniquement"
                     } else {
-                        "Camera Démarrage…"
+                        "Démarrage de la caméra…"
                     },
                     color = Color.White,
                     style = MaterialTheme.typography.labelMedium,
