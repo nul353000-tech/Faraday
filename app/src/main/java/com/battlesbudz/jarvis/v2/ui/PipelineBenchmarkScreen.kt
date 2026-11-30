@@ -48,7 +48,7 @@ fun PipelineBenchmarkScreen(store: AndroidPipelineBenchmarkStore, onClose: () ->
     val report = remember(samples) { PipelineBenchmarkReport(samples, System.currentTimeMillis()) }
     val exportState = rememberBenchmarkExport(report, conversationReplies.takeIf { scoped },
         scopeLabel = if (!scoped) "all retained benchmarks" else
-            "conversation=${conversationId ?: "unavailable"}; call=${callId ?: "unavailable"}",
+            "conversation=${conversationId ?: "undisponibles"}; call=${callId ?: "undisponibles"}",
         onStatus = { status = it })
     BenchmarkExportDialog(exportState, onStatus = { status = it })
     Column(Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp).semantics { testTagsAsResourceId = true }.testTag("pipeline_benchmark_screen")) {
@@ -58,7 +58,7 @@ fun PipelineBenchmarkScreen(store: AndroidPipelineBenchmarkStore, onClose: () ->
         }
         LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item {
-                Text("${samples.size} retained attempts · 90-day retention · 128 MiB / 100,000 attempts capacity")
+                Text("${samples.size} tentatives conservées · conservation de 90 jours · capacité de 128 Mio / 100 000 tentatives")
                 Text("Lorsque la capacité est atteinte, les nouveaux enregistrements sont refusés explicitement : les tentatives existantes ne sont pas supprimées. Les enregistrements expirés sont purgés. Les anciennes exportations ne sont associées à aucune conversation, sauf indication contraire.", style = MaterialTheme.typography.bodySmall)
                 if (conversationId != null || callId != null) TextButton(onClick = { scoped = !scoped }, modifier = Modifier.testTag("pipeline_benchmark_scope")) {
                     Text(if (scoped) "Périmètre de l’exportation : cette conversation/cet appel · Tout afficher" else "Périmètre de l’exportation : toutes les mesures · Afficher cette conversation/cet appel")
@@ -88,7 +88,7 @@ fun PipelineBenchmarkScreen(store: AndroidPipelineBenchmarkStore, onClose: () ->
                         }
                         Text("Build ${sample.provenance.buildCode} · ${sample.environment.name.lowercase(Locale.ROOT)} · ${sample.provenance.deviceModel ?: "appareil indisponible"}", style = MaterialTheme.typography.bodySmall)
                         Text(sample.provenance.models.entries.joinToString(" · ") { "${it.key}: ${it.value.id}" }.ifEmpty { "Identité du modèle indisponible" }, style = MaterialTheme.typography.bodySmall)
-                        sample.accuracy?.let { Text("ASR WER ${percent(it.wer)} · CER ${percent(it.cer)} · ${it.referenceWords} reference words", style = MaterialTheme.typography.bodySmall) }
+                        sample.accuracy?.let { Text("WER ASR ${percent(it.wer)} · CER ${percent(it.cer)} · ${it.referenceWords} mots de référence", style = MaterialTheme.typography.bodySmall) }
                         if (selectedId == sample.turnId) {
                             Row {
                                 PipelineBenchmarkEnvironment.entries.forEach { environment ->
@@ -106,7 +106,7 @@ fun PipelineBenchmarkScreen(store: AndroidPipelineBenchmarkStore, onClose: () ->
                             BenchmarkQualityReview(sample) { store.setQuality(sample.turnId, it) }
                             BenchmarkMeasuredValues(sample)
                             sample.submissions.forEach { submission ->
-                                Text("${submission.purpose} · ${submission.outcome} · ${submission.warmState} · ${submission.modelId ?: "model unavailable"}", style = MaterialTheme.typography.titleSmall)
+                                Text("${submission.purpose} · ${submission.outcome} · ${submission.warmState} · ${submission.modelId ?: "model undisponibles"}", style = MaterialTheme.typography.titleSmall)
                                 submission.metrics().forEach { (key, value) -> Text("$key: ${number(value)}", style = MaterialTheme.typography.bodySmall) }
                             }
                         }
@@ -135,7 +135,7 @@ private fun BenchmarkMeasuredValues(sample: PipelineBenchmarkTurn) {
     TextButton(onClick = { timingExpanded = !timingExpanded },
         modifier = Modifier.testTag("pipeline_benchmark_timing_toggle")) {
         Text(if (timingExpanded) "Masquer les mesures de temps" else
-            "Afficher les mesures de temps (${timingMetrics.values.count { it != null }}/${timingMetrics.size} available)")
+            "Afficher les mesures de temps (${timingMetrics.values.count { it != null }}/${timingMetrics.size} disponibles)")
     }
     Text("Chevauchement de la capture et de la durée de parole, étapes de détection de fin et jusqu’à huit appels Smart Turn. Toutes les valeurs sont incluses dans les exportations ; les valeurs non observées restent indisponibles.",
         style = MaterialTheme.typography.bodySmall)
@@ -240,14 +240,14 @@ private fun BenchmarkSummary(report: PipelineBenchmarkReport) {
     Text("Évaluation humaine des tâches : réussies ${aggregate.humanQualityCounts["task.PASS"] ?: 0} · échouées ${aggregate.humanQualityCounts["task.FAIL"] ?: 0} · non évaluées ${aggregate.humanQualityCounts["task.NOT_EVALUATED"] ?: 0}", style = MaterialTheme.typography.bodySmall)
     if (aggregate.emptyReferenceTurns > 0) Text("Enregistrements vérifiés sans parole : ${aggregate.emptyReferenceTurns} · mots détectés à tort : ${aggregate.falsePositiveWords}", style = MaterialTheme.typography.bodySmall)
     val groups = remember(report) { report.turns.groupBy(PipelineBenchmarkReport::comparableGroupKey).values.sortedByDescending { it.last().capturedAtEpochMs } }
-    Text("${groups.size} groups separate build, device, model, backend, configuration, environment and observed warm/cold state. Showing the latest six; all groups are in JSON.", style = MaterialTheme.typography.bodySmall)
+    Text("${groups.size} groupes distincts selon la compilation, l’appareil, le modèle, le moteur, la configuration, l’environnement et l’état observé (à chaud/à froid). Les six plus récents sont affichés ; tous les groupes figurent dans le fichier JSON.", style = MaterialTheme.typography.bodySmall)
     groups.take(6).forEach { turns ->
         val sample = turns.last()
         val completed = remember(turns) { PipelineBenchmarkReport(turns.filter { it.outcome == PipelineBenchmarkOutcome.COMPLETE }, report.exportedAtEpochMs).aggregate() }
         Column(Modifier.padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text("Build ${sample.provenance.buildCode} · ${sample.channel} · ${sample.environment} · ASR ${sample.asr?.warmState ?: PipelineBenchmarkWarmState.UNKNOWN} · TTS ${sample.tts?.warmState ?: PipelineBenchmarkWarmState.UNKNOWN}", style = MaterialTheme.typography.titleSmall)
             Text(sample.provenance.models.entries.joinToString(" · ") { "${it.key}: ${it.value.id}" }.ifEmpty { "Identité du modèle indisponible" }, style = MaterialTheme.typography.bodySmall)
-            Text("${completed.turnCount} completed / ${turns.size} attempts · completed-turn statistics below", style = MaterialTheme.typography.bodySmall)
+            Text("${completed.turnCount} terminés / ${turns.size} tentatives · statistiques des tours terminés ci-dessous", style = MaterialTheme.typography.bodySmall)
             for ((metric, label) in listOf("speech_end_to_first_answer_playback_ms" to "Fin de parole → lecture de la réponse (ms)",
                 "endpoint_to_first_answer_playback_ms" to "Résultat ASR final → lecture de la réponse (ms)",
                 "asr_realtime_factor" to "Facteur temps réel du décodage ASR", "tts_realtime_factor" to "Facteur temps réel de la synthèse TTS")) {
@@ -265,9 +265,9 @@ private fun BenchmarkSummary(report: PipelineBenchmarkReport) {
 
 @Composable
 private fun Distribution(label: String, statistics: PipelineBenchmarkStatistics) {
-    Text("$label: n=${statistics.n}, unavailable=${statistics.missing}, p50=${number(statistics.p50)}, p95=${number(statistics.p95)}" +
+    Text("$label: n=${statistics.n}, undisponibles=${statistics.missing}, p50=${number(statistics.p50)}, p95=${number(statistics.p95)}" +
         if (statistics.n in 1..19) " (p95 exploratory: fewer than 20 samples)" else "", style = MaterialTheme.typography.bodySmall)
 }
 
-private fun number(value: Double?): String = value?.let { String.format(Locale.ROOT, "%.2f", it) } ?: "unavailable"
-private fun percent(value: Double?): String = value?.let { String.format(Locale.ROOT, "%.1f%%", it * 100.0) } ?: "unavailable"
+private fun number(value: Double?): String = value?.let { String.format(Locale.ROOT, "%.2f", it) } ?: "undisponibles"
+private fun percent(value: Double?): String = value?.let { String.format(Locale.ROOT, "%.1f%%", it * 100.0) } ?: "undisponibles"
