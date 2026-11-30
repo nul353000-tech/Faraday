@@ -32,7 +32,7 @@ object AppLaunchNotification {
                 .setContentTitle("Ouvrir $label")
                 .setContentText("Appuyez pour ouvrir l’application demandée.")
                 .setContentIntent(pending).setAutoCancel(true).setTimeoutAfter(60_000).build())
-            ExecutionResult(false, "I offered an Ouvrir $label notification shortcut. You can tap it to open the app.")
+            ExecutionResult(false, "J’ai affiché une notification pour ouvrir $label. Appuyez dessus pour lancer l’application.")
         }.getOrElse { ExecutionResult(false, "Je n’ai pas pu afficher le raccourci vers $label. Revenez dans Jarvis et réessayez.") }
     }
 }
