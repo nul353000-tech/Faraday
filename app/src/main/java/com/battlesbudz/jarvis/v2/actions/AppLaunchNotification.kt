@@ -16,23 +16,23 @@ object AppLaunchNotification {
         val manager = context.getSystemService(NotificationManager::class.java)
         if ((Build.VERSION.SDK_INT >= 33 && context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) ||
             !manager.areNotificationsEnabled()) {
-            return ExecutionResult(false, "I haven't opened $label. Bring Jarvis to the foreground and ask again, or enable Jarvis notifications for a tap-to-open shortcut.")
+            return ExecutionResult(false, "Je n’ai pas ouvert $label. Affichez Jarvis au premier plan et réessayez, ou activez les notifications de Jarvis pour disposer d’un raccourci d’ouverture.")
         }
         return runCatching {
             val channel = "jarvis_app_launch"
-            manager.createNotificationChannel(NotificationChannel(channel, "Requested app launches", NotificationManager.IMPORTANCE_DEFAULT))
+            manager.createNotificationChannel(NotificationChannel(channel, "Ouverture d’applications demandées", NotificationManager.IMPORTANCE_DEFAULT))
             if (manager.getNotificationChannel(channel).importance == NotificationManager.IMPORTANCE_NONE) {
-                return ExecutionResult(false, "I haven't opened $label. Enable Jarvis requested app launch notifications, or return to Jarvis and ask again.")
+                return ExecutionResult(false, "Je n’ai pas ouvert $label. Activez les notifications d’ouverture d’applications de Jarvis, ou revenez dans Jarvis et réessayez.")
             }
             val pending = PendingIntent.getActivity(context, 482,
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
             manager.notify(482, Notification.Builder(context, channel)
                 .setSmallIcon(android.R.drawable.ic_menu_view)
-                .setContentTitle("Open $label")
-                .setContentText("Tap to open the app you requested.")
+                .setContentTitle("Ouvrir $label")
+                .setContentText("Appuyez pour ouvrir l’application demandée.")
                 .setContentIntent(pending).setAutoCancel(true).setTimeoutAfter(60_000).build())
-            ExecutionResult(false, "I offered an Open $label notification shortcut. You can tap it to open the app.")
-        }.getOrElse { ExecutionResult(false, "I couldn't offer the $label shortcut. Return to Jarvis and ask again.") }
+            ExecutionResult(false, "I offered an Ouvrir $label notification shortcut. You can tap it to open the app.")
+        }.getOrElse { ExecutionResult(false, "Je n’ai pas pu afficher le raccourci vers $label. Revenez dans Jarvis et réessayez.") }
     }
 }
