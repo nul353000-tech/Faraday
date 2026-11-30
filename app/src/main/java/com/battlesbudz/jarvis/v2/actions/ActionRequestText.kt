@@ -309,6 +309,12 @@ internal object ActionRequestText {
         val notify = Regex("""^notify me (?:that |: )(.+)$""")
             .matchEntire(text)?.groupValues?.get(1)?.trim()
         if (!notify.isNullOrEmpty()) return "Notification" to notify
+        val frenchSaying = Regex("""^(?:affiche|envoie|publie)(?:[- ]moi)? une notification (?:disant|qui dit|avec le texte) (.+)$""")
+            .matchEntire(text)?.groupValues?.get(1)?.trim()
+        if (!frenchSaying.isNullOrEmpty()) return "Notification" to frenchSaying
+        val frenchNotify = Regex("""^notifie[- ]moi (?:que |: )(.+)$""")
+            .matchEntire(text)?.groupValues?.get(1)?.trim()
+        if (!frenchNotify.isNullOrEmpty()) return "Notification" to frenchNotify
         return null
     }
 
