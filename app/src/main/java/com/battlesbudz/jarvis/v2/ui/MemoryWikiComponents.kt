@@ -87,7 +87,7 @@ internal fun MemoryArticle(
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (lineage.isEmpty()) item { Text("Aucun historique sur cette page.") }
         items(lineage, key = { it.id }) { record -> Card(Modifier.fillMaxWidth().clickable { onOpen(record) }.testTag("memory_history_${record.id}")) { Column(Modifier.padding(14.dp)) {
-            Text(record.content); Text("${record.reviewStatus.name.lowercase().replaceFirstChar { it.titlecase() }} · ${dateLabel(record.updatedAtMs)}", style = MaterialTheme.typography.labelSmall)
+            Text(record.content); Text("${record.reviewStatus.name.lowercase().let { when (it) { "approved" -> "Approuvé"; "pending" -> "En attente"; "rejected" -> "Refusé"; "superseded" -> "Remplacé"; else -> it.replaceFirstChar { ch -> ch.titlecase() } } }} · ${dateLabel(record.updatedAtMs)}", style = MaterialTheme.typography.labelSmall)
             if (record.correctsMemoryId != null) Text("Correction d’un fait enregistré précédemment", style = MaterialTheme.typography.labelSmall)
         } } }
     }
@@ -99,7 +99,7 @@ internal fun MemoryDetail(record: MemoryRecord, allRecords: List<MemoryRecord>, 
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item { TextButton(onClick = onBack, modifier = Modifier.testTag("memory_detail_back")) { Text("Retour à la mémoire") } }
         item { Text("Détail de la mémoire", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.testTag("memory_detail_${record.id}")) }
-        item { Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(16.dp)) { Text(record.content, style = MaterialTheme.typography.bodyLarge); Text("${record.reviewStatus.name.lowercase().replaceFirstChar { it.titlecase() }}, ${placement.first.title} · ${placement.second}", style = MaterialTheme.typography.labelSmall) } } }
+        item { Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(16.dp)) { Text(record.content, style = MaterialTheme.typography.bodyLarge); Text("${record.reviewStatus.name.lowercase().let { when (it) { "approved" -> "Approuvé"; "pending" -> "En attente"; "rejected" -> "Refusé"; "superseded" -> "Remplacé"; else -> it.replaceFirstChar { ch -> ch.titlecase() } } }}, ${placement.first.title} · ${placement.second}", style = MaterialTheme.typography.labelSmall) } } }
         item { Text("Source", style = MaterialTheme.typography.titleMedium) }
         item { Text("Enregistré depuis ${record.source.sourceLabel()} le ${dateLabel(record.source.createdAtMs)}") }
         if (record.source.provenance.isNotEmpty()) item { record.source.provenance.forEach { source -> Text("${source.label ?: source.kind} · ${source.id}", style = MaterialTheme.typography.bodySmall) } }
@@ -135,7 +135,7 @@ private fun LedgerList(
             Column(Modifier.padding(14.dp)) {
                 Text(record.content)
                 val placement = record.placement()
-                Text("${record.reviewStatus.name.lowercase().replaceFirstChar { it.titlecase() }} · ${placement.first.title} · ${placement.second}", style = MaterialTheme.typography.labelSmall)
+                Text("${record.reviewStatus.name.lowercase().let { when (it) { "approved" -> "Approuvé"; "pending" -> "En attente"; "rejected" -> "Refusé"; "superseded" -> "Remplacé"; else -> it.replaceFirstChar { ch -> ch.titlecase() } } }} · ${placement.first.title} · ${placement.second}", style = MaterialTheme.typography.labelSmall)
                 Text("Enregistré depuis ${record.source.sourceLabel()} · ${dateLabel(record.source.createdAtMs)}", style = MaterialTheme.typography.labelSmall)
                 if (record.reviewStatus == MemoryReviewStatus.APPROVED)
                     TextButton(onClick = { onCorrect(record) }, enabled = !busy, modifier = Modifier.testTag("memory_correct")) { Text("Corriger") }
