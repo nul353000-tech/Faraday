@@ -24,9 +24,9 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import com.battlesbudz.jarvis.v2.ai.*
 import com.battlesbudz.jarvis.v2.ai.storage.downloadProgressLabel
-import com.battlesbudz.jarvis.v2.diagnonstics.AndroidPipelineBenchmarkStore
-import com.battlesbudz.jarvis.v2.diagnonstics.PipelineBenchmarkOutcome
-import com.battlesbudz.jarvis.v2.diagnonstics.PipelineBenchmarkTurn
+import com.battlesbudz.jarvis.v2.diagnostics.AndroidPipelineBenchmarkStore
+import com.battlesbudz.jarvis.v2.diagnostics.PipelineBenchmarkOutcome
+import com.battlesbudz.jarvis.v2.diagnostics.PipelineBenchmarkTurn
 import java.util.Locale
 import com.battlesbudz.jarvis.v2.eval.InMemoryReliabilityReportStore
 import com.battlesbudz.jarvis.v2.eval.ReliabilityReportStore
@@ -38,7 +38,7 @@ import com.battlesbudz.jarvis.v2.eval.ToolReliabilityFixtures
 internal fun ModelBrowser(
     phone: PhoneProfile,
     selectedId: String,
-    isInstallé: (LocalModelSpec) -> Boolean,
+    isInstalled: (LocalModelSpec) -> Boolean,
     benchmarkStore: AndroidPipelineBenchmarkStore,
     onSelect: (LocalModelSpec) -> String?,
     onDismiss: () -> Unit,
@@ -48,7 +48,7 @@ internal fun ModelBrowser(
     downloadTotalBytes: Long = -1L,
     downloadSpeedBytesPerSec: Double = 0.0,
     downloadNotice: String = "",
-    onTéléchargement : ((LocalModelSpec) -> Unit)? = null,
+    onDownload: ((LocalModelSpec) -> Unit)? = null,
     reliabilityStore: ReliabilityReportStore = InMemoryReliabilityReportStore(),
     /** Identity of each spec's installed model file; scores only show for a matching fingerprint. */
     reliabilityFingerprint: (LocalModelSpec) -> String? = { null }
@@ -67,14 +67,14 @@ internal fun ModelBrowser(
             val fullSize = WindowManager.LayoutParams.MATCH_PARENT
             if (dialogWindow.attributes.width != fullSize || dialogWindow.attributes.height != fullSize) {
                 // Keep the full browser width while measuring against the actual window. The
-                // pinned Compose dialog's nonn-default-width path substitutes display-height
+                // pinned Compose dialog's non-default-width path substitutes display-height
                 // constraints, which can crop the final model card at the window's insets.
                 dialogWindow.setLayout(fullSize, fullSize)
             }
         }
         BackHandler { goBack() }
         detailId?.let { id -> ModelCatalog.find(id)?.let { spec ->
-            ModelDétails(spec, phone, benchmarkStore, isInstallé(spec), reliabilityStore,
+            ModelDetails(spec, phone, benchmarkStore, isInstalled(spec), reliabilityStore,
                 reliabilityFingerprint = reliabilityFingerprint) { detailId = null }
         } }
         warningId?.let { id -> ModelCatalog.find(id)?.let { spec ->
@@ -112,7 +112,7 @@ internal fun ModelBrowser(
                             Text("Choisissez une famille, puis comparez les modèles du plus léger au plus volumineux.",
                                 style = MaterialTheme.typography.bodyMedium)
                         }
-                        if (families.isEmpty()) item { Text("Aucun modèle correspondant. Essayez un autre nonm ou usage, par exemple le développement.") }
+                        if (families.isEmpty()) item { Text("Aucun modèle correspondant. Essayez un autre nom ou usage, par exemple le développement.") }
                         items(families.entries.toList(), key = { it.key }) { (name, specs) ->
                             OutlinedCard(onClick = { family = name; detailId = null; error = null }, modifier = Modifier.fillMaxWidth().testTag("model_family_$name")) {
                                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -121,7 +121,7 @@ internal fun ModelBrowser(
                                     Text(specs.flatMap { ModelGuide.purpose(it).tags }.distinct().take(5).joinToString(" · "),
                                         color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall)
                                     Text("${specs.size} models · " + specs.mapNotNull { it.downloadBytes }.let { sizes ->
-                                        if (sizes.isEmpty()) "Taille inconnue" else "${ModelGuidance.gb(sizes.min())} – ${ModelGuidance.gb(sizes.max())} téléchargements"
+                                        if (sizes.isEmpty()) "Taille inconnue" else "${ModelGuidance.gb(sizes.min())} – ${ModelGuidance.gb(sizes.max())} downloads"
                                     }, style = MaterialTheme.typography.bodySmall)
                                 }
                             }
@@ -140,7 +140,7 @@ internal fun ModelBrowser(
                         if (specs.isEmpty()) item { Text("Aucun résultat dans cette famille. Effacez la recherche ou revenez aux familles.") }
                         items(specs, key = { it.id }) { spec ->
                             val fit = ModelGuidance.assess(spec, phone)
-                            val installed = isInstallé(spec)
+                            val installed = isInstalled(spec)
                             OutlinedCard(Modifier.fillMaxWidth()) {
                                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                     Text(spec.id, style = MaterialTheme.typography.titleMedium)
@@ -170,12 +170,12 @@ internal fun ModelBrowser(
                                     ModelGuidance.storageNotice(spec, phone, installed)?.let {
                                         Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                                     }
-                                    if (!installed && !spec.requiresAccess && onTélécharger != null) {
-                                        val isTéléchargering = downloadingId == spec.id
-                                        OutlinedButton(modifier = Modifier.fillMaxWidth().testTag("model_download_${spec.id}"), enabled = downloadingId == null, onClick = { onTélécharger(spec) }) {
-                                            Text(if (isTéléchargering) "Téléchargement…" else "Télécharger")
+                                    if (!installed && !spec.requiresAccess && onDownload != null) {
+                                        val isDownloading = downloadingId == spec.id
+                                        OutlinedButton(modifier = Modifier.fillMaxWidth().testTag("model_download_${spec.id}"), enabled = downloadingId == null, onClick = { onDownload(spec) }) {
+                                            Text(if (isDownloading) "Téléchargement…" else "Télécharger")
                                         }
-                                        if (isTéléchargering) {
+                                        if (isDownloading) {
                                             Text(
                                                 downloadProgressLabel(downloadBytes, downloadTotalBytes, downloadSpeedBytesPerSec),
                                                 style = MaterialTheme.typography.bodySmall,
@@ -185,7 +185,7 @@ internal fun ModelBrowser(
                                                 downloadNotice,
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                modifier = Modifier.testTag("model_download_nontice_${spec.id}")
+                                                modifier = Modifier.testTag("model_download_notice_${spec.id}")
                                             )
                                             if (downloadTotalBytes > 0L) LinearProgressIndicator(
                                                 progress = { (downloadBytes.toFloat() / downloadTotalBytes).coerceIn(0f, 1f) },
@@ -228,9 +228,9 @@ internal fun ModelCompatibilityLabel(spec: LocalModelSpec) {
 }
 
 
-/** Each valid metric counts completed native submissions, nont turns or shared "runs". */
+/** Each valid metric counts completed native submissions, not turns or shared "runs". */
 internal fun modelSpeedLabel(samples: List<PipelineBenchmarkTurn>, spec: LocalModelSpec): String? {
-    val submissions = échantillons.flatMap { it.submissions }.filter {
+    val submissions = samples.flatMap { it.submissions }.filter {
         it.modelId == spec.id && it.outcome == PipelineBenchmarkOutcome.COMPLETE
     }
     val ttfts = submissions.mapNotNull { it.firstTokenMs?.takeIf { ms -> ms >= 0 }?.toDouble() }
@@ -257,7 +257,7 @@ internal fun modelSpeedLabel(samples: List<PipelineBenchmarkTurn>, spec: LocalMo
 /** Compact facts first; detailed compatibility and resource provenance remain available. */
 @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
-internal fun ModelDétails(
+internal fun ModelDetails(
     spec: LocalModelSpec,
     phone: PhoneProfile,
     benchmarkStore: AndroidPipelineBenchmarkStore,
@@ -269,7 +269,7 @@ internal fun ModelDétails(
     val fit = ModelGuidance.assess(spec, phone)
     val evidence = ModelCompatibility.assess(spec)
     val purpose = ModelGuide.purpose(spec)
-    val échantillons by benchmarkStore.samples.collectAsState()
+    val samples by benchmarkStore.samples.collectAsState()
     val speed = remember(samples, spec.id) { modelSpeedLabel(samples, spec) }
     val uriHandler = LocalUriHandler.current
     var expanded by remember(spec.id) { mutableStateOf(false) }
@@ -279,7 +279,7 @@ internal fun ModelDétails(
         onDismissRequest = onDismiss,
         title = { Text("À propos de ce modèle") },
         confirmButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.testTag("model_details_close")) { Text("Fermer details") }
+            TextButton(onClick = onDismiss, modifier = Modifier.testTag("model_details_close")) { Text("Fermer les détails") }
         },
         text = {
             Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())
@@ -290,7 +290,7 @@ internal fun ModelDétails(
                 ModelGuide.visibleLimitation(spec)?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
                 Text(
                     (if (installed) "Installé" else "Non installé") +
-                        " · Télécharger " + (spec.downloadBytes?.let(ModelGuidance::gb) ?: "taille inconnue"),
+                        " · Téléchargement " + (spec.downloadBytes?.let(ModelGuidance::gb) ?: "taille inconnue"),
                     style = MaterialTheme.typography.bodyMedium
                 )
                 Text(fit.quickMemoryLabel,
@@ -303,8 +303,8 @@ internal fun ModelDétails(
                 Text(speed ?: "Aucune mesure de vitesse terminée pour ce modèle.",
                     style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("model_details_speed"))
                 if (speed != null) Text(
-                    "Completed native submissions, including drafts and retries. TTFT times the first nonnempty text callback. " +
-                        "Decode uses character-derived token estimates. Workloads, warm-up and configurations may differ.",
+                    "Requêtes natives terminées, brouillons et nouvelles tentatives compris. Le délai initial mesure le premier retour de texte non vide. " +
+                        "Le débit de décodage repose sur une estimation des jetons à partir des caractères. Les charges, phases d’échauffement et configurations peuvent varier.",
                     style = MaterialTheme.typography.bodySmall)
                 val reliability = reliabilityStore.loadCurrent(
                     spec.id,
@@ -312,15 +312,15 @@ internal fun ModelDétails(
                     ToolReliabilityFixtures.SUITE_VERSION
                 )
                 if (reliability != null) {
-                    Text("Concordance avec les tests d’appels d’outils : ${reliability.percent}% (${reliability.passed}/${reliability.total})",
+                    Text("Tool-call fixture agreement: ${reliability.percent}% (${reliability.passed}/${reliability.total})",
                         style = MaterialTheme.typography.bodyMedium)
-                    Text("Exact agreement with the fixture set and tool schema. This does nont prove " +
+                    Text("Concordance exacte avec le jeu de tests et le schéma des outils. Cela ne garantit pas " +
                         "la réussite d’une action demandée sur le téléphone.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(reliability.summary, style = MaterialTheme.typography.bodySmall)
                 } else if (installed && spec.supportsTools) {
-                    Text("Tool reliability: nont yet measured.",
+                    Text("Fiabilité des appels d’outils : pas encore mesurée.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -330,24 +330,24 @@ internal fun ModelDétails(
                 if (expanded) {
                     Text(purpose.description, style = MaterialTheme.typography.bodySmall)
                     Text("Entrées : ${ModelGuide.inputsLabel(spec)}", style = MaterialTheme.typography.bodySmall)
-                    if (spec.supportsAudio) Text("Audio clips: up to 30 seconds, 16 kHz monon PCM WAV. Voice calls use the selected voice input path.",
+                    if (spec.supportsAudio) Text("Extraits audio : jusqu’à 30 secondes, WAV PCM mono à 16 kHz. Les appels vocaux utilisent le mode d’entrée vocale sélectionné.",
                         style = MaterialTheme.typography.bodySmall)
-                    if (spec.supportsTools) Text("Tool support does nont mean this model has passed a tool-calling test. Calls are checked against your request before execution.",
+                    if (spec.supportsTools) Text("La prise en charge des outils ne signifie pas que ce modèle a réussi un test d’appel d’outils. Les appels sont vérifiés par rapport à votre demande avant exécution.",
                         style = MaterialTheme.typography.bodySmall)
                     if (purpose.caveat.isNotBlank()) Text(purpose.caveat, style = MaterialTheme.typography.bodySmall)
                     if (evidence.status != ModelEvidenceStatus.ISSUE) Text(evidence.summary, style = MaterialTheme.typography.bodySmall)
                     if (evidence.details.isNotBlank()) Text(evidence.details, style = MaterialTheme.typography.bodySmall)
-                    Text("An Android test is nont a speed or reliability guarantee for your phone.", style = MaterialTheme.typography.bodySmall)
+                    Text("Un test Android ne garantit ni la vitesse ni la fiabilité sur votre téléphone.", style = MaterialTheme.typography.bodySmall)
                     Text(fit.explanation, style = MaterialTheme.typography.bodySmall)
                     Text(fit.workloadExplanation, style = MaterialTheme.typography.bodySmall)
                     fit.deviceExperience?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
                     Text("${phone.name} · ${ModelGuidance.gb(phone.totalRamBytes)} mémoire vive · ${ModelGuidance.gb(phone.freeStorageBytes)} espace libre",
                         style = MaterialTheme.typography.bodySmall)
-                    Text("Télécharger size is nont measured memory use. These estimates do nont change when you install a model. Phone checks stay on your device.",
+                    Text("La taille du téléchargement ne correspond pas à la mémoire réellement utilisée. Ces estimations ne changent pas après l’installation. Les vérifications du téléphone restent sur votre appareil.",
                         style = MaterialTheme.typography.bodySmall)
                     val source = evidence.source ?: spec.downloadUrl?.substringBefore("/resolve/")
                     if (source != null) TextButton(onClick = {
-                        runCatching { uriHandler.openUri(source) }.onFailure { linkError = "Could nont open the publisher page." }
+                        runCatching { uriHandler.openUri(source) }.onFailure { linkError = "Impossible d’ouvrir la page de l’éditeur." }
                     }, modifier = Modifier.testTag("model_details_publisher")) { Text("Informations de l’éditeur") }
                     linkError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 }
