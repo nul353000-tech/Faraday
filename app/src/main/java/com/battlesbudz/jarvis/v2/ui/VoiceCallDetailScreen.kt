@@ -62,7 +62,7 @@ internal fun VoiceCallDetailScreen(
         ) {
             call.transcript.forEach { entry ->
                 val label = if (entry.role == "Jarvis" && entry.delivery != null &&
-                    entry.delivery.state != com.battlesbudz.jarvis.v2.voice.SpeechDeliveryState.COMPLETED) "Jarvis (généré)" else entry.role
+                    entry.delivery.state != com.battlesbudz.jarvis.v2.voice.SpeechDeliveryState.COMPLETED) "Jarvis (généré)" else if (entry.role == "You") "Vous" else entry.role
                 Text(
                     "$label: ${entry.text}",
                     fontStyle = if (entry.role == "You") androidx.compose.ui.text.font.FontStyle.Italic else androidx.compose.ui.text.font.FontStyle.Normal,
@@ -72,7 +72,7 @@ internal fun VoiceCallDetailScreen(
                 if (entry.role == "Jarvis") {
                     entry.delivery?.let { delivery ->
                         if (delivery.state != com.battlesbudz.jarvis.v2.voice.SpeechDeliveryState.COMPLETED) {
-                            Text("Lecture ${delivery.state.name.lowercase()}. Texte effectivement prononcé : " +
+                            Text("Lecture : ${when (delivery.state) { com.battlesbudz.jarvis.v2.voice.SpeechDeliveryState.PENDING -> "en attente"; com.battlesbudz.jarvis.v2.voice.SpeechDeliveryState.PLAYING -> "en cours"; com.battlesbudz.jarvis.v2.voice.SpeechDeliveryState.COMPLETED -> "terminée"; com.battlesbudz.jarvis.v2.voice.SpeechDeliveryState.INTERRUPTED -> "interrompue"; com.battlesbudz.jarvis.v2.voice.SpeechDeliveryState.FAILED -> "échouée" }}. Texte effectivement prononcé : " +
                                 delivery.deliveredText.ifBlank { "Aucun" } +
                                 if (delivery.partialSpanIndex != null) " · Dernier segment partiellement lu." else "",
                                 style = MaterialTheme.typography.bodySmall)
