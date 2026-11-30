@@ -28,7 +28,7 @@ class JarvisInteractionService : VoiceInteractionService() {
                 service.startActivity(Intent(intent).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 assistantSubmittedLaunchReceipt(label)
             }.getOrElse {
-                assistantRejectedLaunchReceipt(label, it.message ?: "Android rejected the launch.")
+                assistantRejectedLaunchReceipt(label, it.message ?: "Android a refusé le lancement.")
             }
         }
     }
