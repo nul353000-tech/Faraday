@@ -124,7 +124,8 @@ class ReminderPlanTest {
             "remind me at 4",
             "call mom at 4",
             "remind me to call mom in 0 minutes",
-            "remind me to stretch in 5 days"
+            "remind me to stretch in 5 days",
+            "rappelle-moi d'acheter 2 pommes"
         )) {
             assertTrue("'$text' must stay NotAction", ActionTurnPlan.parse(text, nowMs = now) is ActionTurnPlan.NotAction)
         }
