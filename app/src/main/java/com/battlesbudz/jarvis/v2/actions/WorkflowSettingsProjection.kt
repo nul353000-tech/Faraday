@@ -55,7 +55,7 @@ data class WorkflowSettingsProjection(
                     nextRunSummary = when {
                         !definition.enabled -> "Désactivée"
                         next == null -> if (definition.triggers.any { it is WorkflowTrigger.Manuelle }) "S’exécute à votre demande" else "Aucune exécution prévue"
-                        else -> "Prochaine exécution ${java.text.SimpleDateFormat("EEE MMM d, h:mm a", java.util.Locale.US)
+                        else -> "Prochaine exécution ${java.text.SimpleDateFormat("d MMM, HH:mm", java.util.Locale.FRANCE)
                             .format(java.util.Date(next.scheduledForMs))}"
                     })
             }
