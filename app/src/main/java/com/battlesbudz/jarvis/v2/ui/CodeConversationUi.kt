@@ -122,10 +122,10 @@ fun CodeConversationBar(
         if (project == null) {
             Row {
                 TextButton(onClick = onOpenPicker, modifier = Modifier.testTag("code_pick_project")) {
-                    Text("Code projects")
+                    Text("Projets de code")
                 }
                 Text(
-                    "Pick a project to build it from this conversation.",
+                    "Choisissez un projet à développer depuis cette conversation.",
                     style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier.padding(top = 12.dp),
                 )
@@ -183,7 +183,7 @@ private fun CodeActiveProjectBar(
     fun exportApk() {
         if (working) return
         busy = true
-        busyNote = "Exporting…"
+        busyNote = "Exportation…"
         scope.launch {
             val result = withContext(Dispatchers.IO) {
                 val exportedResult = CodeApkExporter.forContext(context.applicationContext, store)
@@ -199,9 +199,9 @@ private fun CodeActiveProjectBar(
             when (result) {
                 is CodeApkExporter.Result.Exported -> {
                     exported = ExportedInfo(result.apkFile.absolutePath, result.packageName, result.label)
-                    statusText = "Exported ${result.label} (${result.packageName}). Install it here, save it, or share it."
+                    statusText = "${result.label} (${result.packageName}) a été exporté. Installez-le ici, enregistrez-le ou partagez-le."
                 }
-                is CodeApkExporter.Result.Refused -> statusText = "Export refused: ${result.reason}"
+                is CodeApkExporter.Result.Refused -> statusText = "Exportation refusée : ${result.reason}"
             }
             busy = false
             busyNote = null
@@ -214,9 +214,9 @@ private fun CodeActiveProjectBar(
             context.startActivity(CodeApkInstaller.installIntent(context, File(info.filePath)).withNewTaskIfNeeded(context))
         }.exceptionOrNull()
         statusText = if (failure == null) {
-            "The installer is open for ${info.label}. Finish there, then open the app — it runs fully offline."
+            "Le programme d’installation de ${info.label} est ouvert. Terminez l’installation, puis ouvrez l’application : elle fonctionne entièrement hors ligne."
         } else {
-            "The installer could not open: ${failure.message}"
+            "Impossible d’ouvrir le programme d’installation : ${failure.message}"
         }
     }
 
@@ -229,8 +229,8 @@ private fun CodeActiveProjectBar(
             // export and the flow died here.
             pendingInstall = true
             runCatching { context.startActivity(CodeApkInstaller.unknownAppSourcesIntent(context).withNewTaskIfNeeded(context)) }
-            statusText = "Android needs Faraday allowed to install apps first. Allow it on the screen " +
-                "that just opened, then come back — the install starts on its own."
+            statusText = "Android doit d’abord autoriser Faraday à installer des applications. Accordez cette autorisation sur l’écran " +
+                "qui vient de s’ouvrir, puis revenez ici : l’installation démarrera automatiquement."
             return
         }
         openInstaller()
@@ -266,9 +266,9 @@ private fun CodeActiveProjectBar(
                     }.isSuccess
                 }
                 statusText = if (saved) {
-                    "Saved ${info.label} as an APK file. Install it from the saved file any time."
+                    "${info.label} a été enregistré au format APK. Vous pouvez l’installer à tout moment depuis le fichier enregistré."
                 } else {
-                    "Saving the APK failed."
+                    "Échec de l’enregistrement de l’APK."
                 }
             }
         }
@@ -285,7 +285,7 @@ private fun CodeActiveProjectBar(
             clipData = ClipData.newRawUri(info.label, uri)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
-        runCatching { context.startActivity(Intent.createChooser(send, "Share ${info.label}")) }
+        runCatching { context.startActivity(Intent.createChooser(send, "Partager ${info.label}")) }
     }
 
     // While a round runs, the build is visible here in the
@@ -297,7 +297,7 @@ private fun CodeActiveProjectBar(
         }
     }
     Row {
-        TextButton(onClick = onOpenPicker, modifier = Modifier.testTag("code_switch_project")) { Text("Projects") }
+        TextButton(onClick = onOpenPicker, modifier = Modifier.testTag("code_switch_project")) { Text("Projets") }
         Text(
             project.name,
             style = MaterialTheme.typography.titleMedium,
@@ -308,28 +308,28 @@ private fun CodeActiveProjectBar(
         TextButton(
             onClick = onOpenPreview,
             modifier = Modifier.testTag("code_preview_open"),
-        ) { Text("Preview") }
-        Button(onClick = ::exportApk, enabled = !working, modifier = Modifier.testTag("code_export")) { Text("Export APK") }
+        ) { Text("Aperçu") }
+        Button(onClick = ::exportApk, enabled = !working, modifier = Modifier.testTag("code_export")) { Text("Exporter l’APK") }
         TextButton(
             onClick = { controller.leaveProject() },
             modifier = Modifier.testTag("code_leave_project"),
-        ) { Text("Leave") }
+        ) { Text("Quitter") }
     }
     exported?.let { info ->
         Row {
-            Button(onClick = ::installExport, modifier = Modifier.testTag("code_install")) { Text("Install") }
+            Button(onClick = ::installExport, modifier = Modifier.testTag("code_install")) { Text("Installer") }
             Spacer(Modifier.width(8.dp))
             TextButton(
                 onClick = { saveExportLauncher.launch("$projectId.apk") },
                 modifier = Modifier.testTag("code_save_apk"),
-            ) { Text("Save") }
-            TextButton(onClick = ::shareExport, modifier = Modifier.testTag("code_share_apk")) { Text("Share") }
+            ) { Text("Enregistrer") }
+            TextButton(onClick = ::shareExport, modifier = Modifier.testTag("code_share_apk")) { Text("Partager") }
         }
         Text("${info.label} · ${info.packageName}", style = MaterialTheme.typography.bodySmall)
     }
     if (working) {
         Text(
-            busyNote ?: roundProgress?.writingFilePath?.let { "Writing $it…" } ?: "Working…",
+            busyNote ?: roundProgress?.writingFilePath?.let { "Écriture de $it…" } ?: "Traitement en cours…",
             style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.padding(top = 4.dp).testTag("code_status"),
         )
@@ -379,7 +379,7 @@ private fun CodeLiveBuildView(progress: CodeRoundProgress?, elapsedSeconds: Int)
         Spacer(Modifier.height(8.dp))
         if (shown.isEmpty()) {
             Text(
-                "Waiting for the model's first file…",
+                "En attente du premier fichier du modèle…",
                 style = MaterialTheme.typography.bodyMedium,
             )
         } else {
@@ -475,11 +475,11 @@ fun CodeProjectsPicker(
     deleteTarget?.let { target ->
         AlertDialog(
             onDismissRequest = { deleteTarget = null },
-            title = { Text("Delete ${target.name}?") },
+            title = { Text("Supprimer ${target.name} ?") },
             text = {
                 Text(
-                    "Its files, brief, round log, and saved versions are removed from the " +
-                        "workspace. This cannot be undone."
+                    "Ses fichiers, son brief, son journal d’itérations et ses versions enregistrées seront supprimés de " +
+                        "l’espace de travail. Cette action est irréversible."
                 )
             },
             confirmButton = {
@@ -491,9 +491,9 @@ fun CodeProjectsPicker(
                         }
                     },
                     modifier = Modifier.testTag("code_delete_confirm"),
-                ) { Text("Delete") }
+                ) { Text("Supprimer") }
             },
-            dismissButton = { TextButton(onClick = { deleteTarget = null }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { deleteTarget = null }) { Text("Annuler") } },
         )
     }
 }
@@ -501,7 +501,7 @@ fun CodeProjectsPicker(
 /** A blank project name falls back to the first request's opening words. */
 private fun deriveProjectName(firstRequest: String): String =
     firstRequest.trim().split(Regex("\\s+")).take(5).joinToString(" ").take(48)
-        .ifBlank { "Untitled project" }
+        .ifBlank { "Projet sans titre" }
 
 @Composable
 private fun CodeProjectList(
@@ -514,20 +514,20 @@ private fun CodeProjectList(
 ) {
     Column(Modifier.fillMaxSize().padding(16.dp)) {
         Row {
-            TextButton(onClick = onBack, modifier = Modifier.testTag("code_back")) { Text("Back") }
+            TextButton(onClick = onBack, modifier = Modifier.testTag("code_back")) { Text("Retour") }
             Spacer(Modifier.weight(1f))
-            Button(onClick = onNewProject, modifier = Modifier.testTag("code_new_project")) { Text("New project") }
+            Button(onClick = onNewProject, modifier = Modifier.testTag("code_new_project")) { Text("Nouveau projet") }
         }
         Text("Code projects", style = MaterialTheme.typography.headlineSmall)
         Text(
-            "Small web apps Faraday builds with the loaded model. Pick one and direct " +
-                "the work from the conversation — type or dictate what to build or change.",
+            "Petites applications web que Faraday crée avec le modèle chargé. Choisissez-en une et pilotez " +
+                "le travail depuis la conversation : saisissez ou dictez ce qu’il faut créer ou modifier.",
             style = MaterialTheme.typography.bodyMedium,
         )
         Spacer(Modifier.height(12.dp))
         if (projects.isEmpty()) {
             Text(
-                "No projects yet. Start one with New project.",
+                "Aucun projet pour le moment. Commencez avec Nouveau projet.",
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.testTag("code_empty"),
             )
@@ -541,10 +541,10 @@ private fun CodeProjectList(
                             style = MaterialTheme.typography.bodySmall,
                         )
                         Row {
-                            Button(onClick = { onOpen(project) }, modifier = Modifier.testTag("code_open_${project.id}")) { Text("Work here") }
+                            Button(onClick = { onOpen(project) }, modifier = Modifier.testTag("code_open_${project.id}")) { Text("Travailler ici") }
                             Spacer(Modifier.width(8.dp))
-                            TextButton(onClick = { onRename(project) }) { Text("Rename") }
-                            TextButton(onClick = { onDelete(project) }) { Text("Delete") }
+                            TextButton(onClick = { onRename(project) }) { Text("Renommer") }
+                            TextButton(onClick = { onDelete(project) }) { Text("Supprimer") }
                         }
                     }
                 }
@@ -570,24 +570,24 @@ private fun CodeCreatePanel(onDismiss: () -> Unit, onCreate: (name: String, firs
     var request by remember { mutableStateOf("") }
     Column(Modifier.fillMaxSize().padding(16.dp)) {
         Row {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text("Annuler") }
             Spacer(Modifier.weight(1f))
         }
         Text("New code project", style = MaterialTheme.typography.headlineSmall)
         Spacer(Modifier.height(12.dp))
         OutlinedTextField(
             value = name, onValueChange = { name = it },
-            label = { Text("Name (optional)") }, singleLine = true,
+            label = { Text("Nom (facultatif)") }, singleLine = true,
             modifier = Modifier.fillMaxWidth().testTag("code_create_name"),
         )
         OutlinedTextField(
             value = request, onValueChange = { request = it },
-            label = { Text("First request") },
+            label = { Text("Première demande") },
             modifier = Modifier.fillMaxWidth().testTag("code_create_request"),
         )
         Text(
-            "The first round starts in the conversation as soon as the project is " +
-                "created — there is no approval step. The gate keeps the last working version safe.",
+            "La première itération démarre dans la conversation dès que le projet est " +
+                "créé : aucune approbation n’est nécessaire. Le contrôle protège la dernière version fonctionnelle.",
             style = MaterialTheme.typography.bodySmall,
         )
         Spacer(Modifier.height(12.dp))
@@ -595,7 +595,7 @@ private fun CodeCreatePanel(onDismiss: () -> Unit, onCreate: (name: String, firs
             onClick = { onCreate(name.trim(), request.trim()) },
             enabled = request.isNotBlank(),
             modifier = Modifier.testTag("code_create_confirm"),
-        ) { Text("Create and start") }
+        ) { Text("Créer et démarrer") }
     }
 }
 
@@ -608,19 +608,19 @@ private fun CodeRenamePanel(
     var name by remember(project.id) { mutableStateOf(project.name) }
     Column(Modifier.fillMaxSize().padding(16.dp)) {
         Row {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text("Annuler") }
             Spacer(Modifier.weight(1f))
         }
         Text("Rename project", style = MaterialTheme.typography.headlineSmall)
         Spacer(Modifier.height(12.dp))
         OutlinedTextField(
             value = name, onValueChange = { name = it },
-            label = { Text("Name") }, singleLine = true,
+            label = { Text("Nom") }, singleLine = true,
             modifier = Modifier.fillMaxWidth().testTag("code_rename_input"),
         )
         Text(
-            "Only the name changes. The project's folder and its exported package " +
-                "name stay the same, so earlier exports still update-install.",
+            "Seul le nom change. Le dossier du projet et le nom du package exporté " +
+                "restent identiques : les exportations précédentes peuvent donc toujours être mises à jour.",
             style = MaterialTheme.typography.bodySmall,
         )
         Spacer(Modifier.height(12.dp))
@@ -628,7 +628,7 @@ private fun CodeRenamePanel(
             onClick = { onRename(name.trim()) },
             enabled = name.isNotBlank(),
             modifier = Modifier.testTag("code_rename_confirm"),
-        ) { Text("Rename") }
+        ) { Text("Renommer") }
     }
 }
 
@@ -657,7 +657,7 @@ fun CodePreviewViewer(
             if (project == null) {
                 Column(Modifier.fillMaxSize().padding(16.dp)) {
                     Text("No project is picked.", style = MaterialTheme.typography.bodyMedium)
-                    TextButton(onClick = onDismiss) { Text("Close") }
+                    TextButton(onClick = onDismiss) { Text("Fermer") }
                 }
             } else {
                 Column(Modifier.fillMaxSize().padding(8.dp)) {
@@ -679,8 +679,8 @@ fun CodePreviewViewer(
                                 }
                             },
                             modifier = Modifier.testTag("code_reload_preview"),
-                        ) { Text("Reload") }
-                        TextButton(onClick = onDismiss, modifier = Modifier.testTag("code_preview_close")) { Text("Close") }
+                        ) { Text("Recharger") }
+                        TextButton(onClick = onDismiss, modifier = Modifier.testTag("code_preview_close")) { Text("Fermer") }
                     }
                     Row {
                         CodeViewerPane.entries.forEach { tab ->
