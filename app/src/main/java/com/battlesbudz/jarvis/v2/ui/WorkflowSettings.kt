@@ -39,7 +39,7 @@ internal fun WorkflowSettingsSection(
     projection: WorkflowSettingsProjection?,
     onSetEnabled: (String, Boolean) -> Unit,
     onConnecterMcpServer: (name: String, url: String, token: String, done: (String) -> Unit) -> Unit =
-        { _, _, _, done -> done("MCP setup is unavailable right now.") },
+        { _, _, _, done -> done("La configuration MCP est indisponible pour le moment.") },
     modifier: Modifier = Modifier
 ) {
     Column(modifier.fillMaxWidth()) {
@@ -49,7 +49,7 @@ internal fun WorkflowSettingsSection(
         TextButton(
             onClick = { showMcpDialog = true },
             modifier = Modifier.testTag("mcp_connect").padding(top = 4.dp)
-        ) { Text("Connecterer un serveur MCP") }
+        ) { Text("Connecter un serveur MCP") }
         if (showMcpDialog) {
             McpConnecterDialog(
                 onDismiss = { showMcpDialog = false },
@@ -76,8 +76,7 @@ private fun McpConnecterDialog(
         title = { Text("Connecterer un serveur MCP") },
         text = {
             Column {
-                Text("Saisissez l’URL du serveur. Seuls les outils gratuits sont activés par défaut ; les outils payants et les tarifs inconnus nécessitent votre validation." +
-                    "paid tools and unknown prices need your explicit review.",
+                Text("Saisissez l’URL du serveur. Seuls les outils gratuits sont activés par défaut ; les outils payants et les tarifs inconnus nécessitent votre validation.,
                     style = MaterialTheme.typography.bodySmall)
                 OutlinedTextField(
                     value = name, onValueChange = { name = it },
