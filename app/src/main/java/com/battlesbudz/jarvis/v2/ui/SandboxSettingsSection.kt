@@ -91,7 +91,7 @@ internal fun SandboxSettingsSection(enabled: Boolean) {
                         }
                     }
                 }
-            ) { Text("Install sandbox") }
+            ) { Text("Installer l’environnement isolé") }
         }
         TextButton(
             enabled = enabled && !busy,
@@ -138,7 +138,7 @@ internal fun SandboxSettingsSection(enabled: Boolean) {
                             "Environnement réinitialisé : nouveau système installé. L’espace de travail a été conservé."
                         } else {
                             "Environnement réinitialisé, mais la nouvelle installation a échoué : " +
-                                (manager.lastInstallError ?: "unknown error")
+                                (manager.lastInstallError ?: "erreur inconnue")
                         }
                     }
                 }
@@ -146,7 +146,7 @@ internal fun SandboxSettingsSection(enabled: Boolean) {
             TextButton(
                 enabled = enabled && !busy,
                 onClick = { confirmReset = false }
-            ) { Text("Cancel") }
+            ) { Text("Annuler") }
         }
         if (!confirmClear) {
             TextButton(
@@ -177,7 +177,7 @@ internal fun SandboxSettingsSection(enabled: Boolean) {
             TextButton(
                 enabled = enabled && !busy,
                 onClick = { confirmClear = false }
-            ) { Text("Cancel") }
+            ) { Text("Annuler") }
         }
         if (message.isNotBlank()) Text(message, style = MaterialTheme.typography.bodySmall)
         if (state == SandboxManager.InstallState.READY || state == SandboxManager.InstallState.BUSY) {
