@@ -189,8 +189,8 @@ fun AssistantStatusBannerCard(
             Spacer(Modifier.height(8.dp))
             Text(
                 "Pour ouvrir des applications lorsque Faraday est en arrière-plan, vous devez définir " +
-                    "system assistant binding. Set Faraday as your default " +
-                    "assistant to make background launches work reliably.",
+                    "l’association à l’assistant système. Définissez Faraday comme assistant par défaut " +
+                    "pour fiabiliser l’ouverture des applications en arrière-plan.",
                 style = MaterialTheme.typography.bodyMedium
             )
             Spacer(Modifier.height(12.dp))
