@@ -124,7 +124,7 @@ internal fun OneTapInstall(
                     ) { Text("Annuler le téléchargement") }
                 }
                 Text(
-                    "Mettre en pause keeps the progress saved on this phone. Cancel removes it.",
+                    "Mettre en pause conserve la progression sur ce téléphone. Annuler la supprime.",
                     style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier.padding(top = 8.dp),
                     textAlign = TextAlign.Center
