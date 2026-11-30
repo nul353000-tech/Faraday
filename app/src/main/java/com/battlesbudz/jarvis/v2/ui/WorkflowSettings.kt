@@ -38,22 +38,22 @@ import kotlinx.coroutines.launch
 internal fun WorkflowSettingsSection(
     projection: WorkflowSettingsProjection?,
     onSetEnabled: (String, Boolean) -> Unit,
-    onConnectMcpServer: (name: String, url: String, token: String, done: (String) -> Unit) -> Unit =
+    onConnecterMcpServer: (name: String, url: String, token: String, done: (String) -> Unit) -> Unit =
         { _, _, _, done -> done("MCP setup is unavailable right now.") },
     modifier: Modifier = Modifier
 ) {
     Column(modifier.fillMaxWidth()) {
         HorizontalDivider(Modifier.padding(vertical = 16.dp))
-        Text("Connected providers", style = MaterialTheme.typography.titleSmall)
+        Text("Fournisseurs connectés", style = MaterialTheme.typography.titleSmall)
         var showMcpDialog by remember { mutableStateOf(false) }
         TextButton(
             onClick = { showMcpDialog = true },
             modifier = Modifier.testTag("mcp_connect").padding(top = 4.dp)
-        ) { Text("Connect an MCP server") }
+        ) { Text("Connecterer un serveur MCP") }
         if (showMcpDialog) {
-            McpConnectDialog(
+            McpConnecterDialog(
                 onDismiss = { showMcpDialog = false },
-                onConnect = onConnectMcpServer
+                onConnecter = onConnecterMcpServer
             )
         }
     }
@@ -61,9 +61,9 @@ internal fun WorkflowSettingsSection(
 
 /** Guided MCP setup dialog (D07): custom server URL, optional token, staged honest results. */
 @Composable
-private fun McpConnectDialog(
+private fun McpConnecterDialog(
     onDismiss: () -> Unit,
-    onConnect: (name: String, url: String, token: String, done: (String) -> Unit) -> Unit
+    onConnecter: (name: String, url: String, token: String, done: (String) -> Unit) -> Unit
 ) {
     var name by remember { mutableStateOf("") }
     var url by remember { mutableStateOf("") }
@@ -73,25 +73,25 @@ private fun McpConnectDialog(
     val scope = rememberCoroutineScope()
     AlertDialog(
         onDismissRequest = { if (!connecting) onDismiss() },
-        title = { Text("Connect an MCP server") },
+        title = { Text("Connecterer un serveur MCP") },
         text = {
             Column {
-                Text("Enter the server URL. Only free tools turn on by default; " +
+                Text("Saisissez l’URL du serveur. Seuls les outils gratuits sont activés par défaut ; les outils payants et les tarifs inconnus nécessitent votre validation." +
                     "paid tools and unknown prices need your explicit review.",
                     style = MaterialTheme.typography.bodySmall)
                 OutlinedTextField(
                     value = name, onValueChange = { name = it },
-                    label = { Text("Name") }, singleLine = true,
+                    label = { Text("Nom") }, singleLine = true,
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
                         .testTag("mcp_name"))
                 OutlinedTextField(
                     value = url, onValueChange = { url = it },
-                    label = { Text("Server URL (https)") }, singleLine = true,
+                    label = { Text("URL du serveur (https)") }, singleLine = true,
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
                         .testTag("mcp_url"))
                 OutlinedTextField(
                     value = token, onValueChange = { token = it },
-                    label = { Text("Token (optional)") }, singleLine = true,
+                    label = { Text("Jeton (facultatif)") }, singleLine = true,
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
                         .testTag("mcp_token"))
                 result?.let {
@@ -107,17 +107,17 @@ private fun McpConnectDialog(
                     result = null
                     scope.launch {
                         val deferred = CompletableDeferred<String>()
-                        onConnect(name, url, token) { deferred.complete(it) }
+                        onConnecter(name, url, token) { deferred.complete(it) }
                         result = deferred.await()
                         connecting = false
                     }
                 },
                 enabled = !connecting,
                 modifier = Modifier.testTag("mcp_confirm")
-            ) { Text(if (connecting) "Connecting…" else "Connect") }
+            ) { Text(if (connecting) "Connexion…" else "Connecter") }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, enabled = !connecting) { Text("Close") }
+            TextButton(onClick = onDismiss, enabled = !connecting) { Text("Fermer") }
         }
     )
 }
