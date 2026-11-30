@@ -15,7 +15,7 @@ import com.battlesbudz.jarvis.v2.actions.*
 /**
  * The phone-tasks panel carries the journal's non-approval bookkeeping:
  * task status rows, the journal error line, unknown-outcome
- * reconciliation ("I've checked this") and cancelling queued work.
+ * reconciliation ("J’ai vérifié") and cancelling queued work.
  * Approvals no longer live here — they render inline in the
  * conversation thread (see InlineApprovalCards), so WAITING_APPROVAL
  * attempts are filtered out of this panel entirely.
@@ -34,10 +34,10 @@ internal fun PhoneTaskPanel(journal: ToolTaskJournal?, conversationId: String, e
     }
     val unfinished = attempts.filter { it.state !in setOf(ToolTaskState.SUCCEEDED, ToolTaskState.FAILED, ToolTaskState.CANCELLED) && !it.reconciled }
     if (attempts.isNotEmpty() || error != null) TextButton(onClick = { open = true }, modifier = Modifier.testTag("phone_tasks_open")) {
-        Text(if (error != null) "Phone tasks need attention" else "Phone tasks · ${unfinished.size} waiting")
+        Text(if (error != null) "Des tâches nécessitent votre attention" else "Tâches du téléphone · ${unfinished.size} en attente")
     }
-    if (open) AlertDialog(onDismissRequest = { open = false }, title = { Text("Phone tasks") },
-        confirmButton = { TextButton(onClick = { open = false }) { Text("Done") } }, text = {
+    if (open) AlertDialog(onDismissRequest = { open = false }, title = { Text("Tâches du téléphone") },
+        confirmButton = { TextButton(onClick = { open = false }) { Text("Terminé") } }, text = {
             // Dialog content is a separate semantics root from the activity.
             LazyColumn(Modifier.fillMaxWidth().heightIn(max = 400.dp).semantics { testTagsAsResourceId = true },
                 verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -47,11 +47,11 @@ internal fun PhoneTaskPanel(journal: ToolTaskJournal?, conversationId: String, e
                         Text(a.request.description(), style = MaterialTheme.typography.titleSmall)
                         Text(a.result ?: a.state.description(), style = MaterialTheme.typography.bodySmall)
                         if (a.state == ToolTaskState.UNKNOWN_OUTCOME && !a.reconciled) {
-                            Text("Check what happened before requesting this action again.", style = MaterialTheme.typography.bodySmall)
-                            TextButton(onClick = { onAction(a.id, a.generation, "checked") }, modifier = Modifier.testTag("task_checked_${a.id}")) { Text("I've checked this") }
+                            Text("Vérifiez ce qui s’est passé avant de demander à nouveau cette action.", style = MaterialTheme.typography.bodySmall)
+                            TextButton(onClick = { onAction(a.id, a.generation, "checked") }, modifier = Modifier.testTag("task_checked_${a.id}")) { Text("J’ai vérifié") }
                         }
                         if (a.state in setOf(ToolTaskState.QUEUED, ToolTaskState.READY, ToolTaskState.PAUSED)) {
-                            TextButton(onClick = { onAction(a.id, a.generation, "cancel") }, modifier = Modifier.testTag("task_cancel_${a.id}")) { Text("Cancel task") }
+                            TextButton(onClick = { onAction(a.id, a.generation, "cancel") }, modifier = Modifier.testTag("task_cancel_${a.id}")) { Text("Annuler la tâche") }
                         }
                     }
                 }
@@ -60,33 +60,33 @@ internal fun PhoneTaskPanel(journal: ToolTaskJournal?, conversationId: String, e
 }
 
 internal fun ActionRequest.description() = when (name) {
-    "read_battery" -> "Check battery"
-    "set_volume" -> "Set media volume to ${arguments["level"]}%"
-    "open_app" -> "Open ${arguments["app"] ?: arguments["package"]}"
-    "media_control" -> (MediaControlAction.fromVerb(arguments["action"].orEmpty())?.label
-        ?.replaceFirstChar { it.uppercase() } ?: "Control") + " media"
-    "browse_open" -> "Open ${arguments["url"]?.let { BrowserNavigationPolicy.hostOf(it) ?: it } ?: "the page"} in the browser"
-    "browse_read" -> "Read the current page"
-    "browse_click" -> "Follow link ${arguments["target"]}"
-    "browse_back" -> "Go back"
-    "browse_forward" -> "Go forward"
-    "browse_fill" -> "Fill in the form field"
-    "browse_submit" -> "Submit the form"
-    "browse_handoff" -> "Open the page in your browser"
-    "browse_login" -> "Fill the login with your password manager"
+    "read_battery" -> "Vérifier la batterie"
+    "set_volume" -> "Régler le volume multimédia sur ${arguments["level"]}%"
+    "open_app" -> "Ouvrir ${arguments["app"] ?: arguments["package"]}"
+    "media_control" -> (MediaContrôlerAction.fromVerb(arguments["action"].orEmpty())?.label
+        ?.replaceFirstChar { it.uppercase() } ?: "Contrôler") + " les médias"
+    "browse_open" -> "Ouvrir ${arguments["url"]?.let { BrowserNavigationPolicy.hostOf(it) ?: it } ?: "la page"} dans le navigateur"
+    "browse_read" -> "Lire la page actuelle"
+    "browse_click" -> "Suivre le lien ${arguments["target"]}"
+    "browse_back" -> "Revenir en arrière"
+    "browse_forward" -> "Avancer"
+    "browse_fill" -> "Remplir le champ du formulaire"
+    "browse_submit" -> "Envoyer le formulaire"
+    "browse_handoff" -> "Ouvrir la page in your browser"
+    "browse_login" -> "Remplir les identifiants avec votre gestionnaire de mots de passe"
     // Sandbox Phase 2: the approval card shows the exact command text —
     // Battles approves what he can read, never a paraphrase.
-    "run_in_sandbox" -> "Run in the sandbox: ${arguments["command"] ?: ""}"
+    "run_in_sandbox" -> "Exécuter dans l’environnement isolé : ${arguments["command"] ?: ""}"
     else -> name
 }
 private fun ToolTaskState.description() = when (this) {
-    ToolTaskState.QUEUED, ToolTaskState.READY -> "Waiting for its turn"
-    ToolTaskState.RUNNING -> "Working"
-    ToolTaskState.WAITING_APPROVAL -> "Waiting for your approval"
-    ToolTaskState.PAUSED -> "Paused. Please make a fresh request if still needed."
-    ToolTaskState.SUCCEEDED -> "Completed"
-    ToolTaskState.FAILED -> "Could not complete"
-    ToolTaskState.CANCELLED -> "Cancelled"
-    ToolTaskState.UNKNOWN_OUTCOME -> "Completion could not be confirmed"
-    else -> "Waiting"
+    ToolTaskState.QUEUED, ToolTaskState.READY -> "En attente de son tour"
+    ToolTaskState.RUNNING -> "En cours"
+    ToolTaskState.WAITING_APPROVAL -> "En attente de votre approbation"
+    ToolTaskState.PAUSED -> "En pause. Faites une nouvelle demande si nécessaire."
+    ToolTaskState.SUCCEEDED -> "Terminé"
+    ToolTaskState.FAILED -> "Échec de l’exécution"
+    ToolTaskState.CANCELLED -> "Annulée"
+    ToolTaskState.UNKNOWN_OUTCOME -> "Impossible de confirmer la fin de l’exécution"
+    else -> "En attente"
 }
