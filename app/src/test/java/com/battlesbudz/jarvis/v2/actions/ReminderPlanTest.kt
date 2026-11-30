@@ -67,6 +67,8 @@ class ReminderPlanTest {
         val clock = spec("rappelle-moi d'appeler maman demain à 16h")
         assertEquals("appeler maman", clock.message)
         assertEquals(epoch(10, 7, 16, 0), clock.atMs)
+        val reminderPlan = ready("rappelle-moi d'appeler maman demain à 16h")
+        assertEquals("create_reminder", reminderPlan.steps.single().request.name)
 
         val duration = spec("rappelle-moi de faire une pause dans 30 minutes")
         assertEquals("faire une pause", duration.message)
@@ -87,6 +89,7 @@ class ReminderPlanTest {
             "mes rappels"
         )) {
             assertTrue("'$text' must be recognized as a schedule query", ActionRequestText.scheduleRequest(text))
+            assertEquals("show_schedule", ready(text).steps.single().request.name)
         }
     }
 
