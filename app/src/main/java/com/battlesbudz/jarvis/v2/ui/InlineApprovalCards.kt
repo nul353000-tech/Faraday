@@ -50,15 +50,15 @@ internal fun InlineApprovalCard(card: PendingApproval, onAction: (String, Long, 
     Surface(color = MaterialTheme.colorScheme.tertiaryContainer, shape = MaterialTheme.shapes.medium,
         modifier = Modifier.fillMaxWidth().testTag("inline_approval_${attempt.id}")) {
         Column(Modifier.fillMaxWidth().padding(14.dp)) {
-            Text("Jarvis · Approval needed", style = MaterialTheme.typography.labelMedium)
+            Text("Jarvis · Approbation requise", style = MaterialTheme.typography.labelMedium)
             Text(attempt.request.description(), modifier = Modifier.padding(top = 6.dp))
-            Text("Waiting for your approval", style = MaterialTheme.typography.bodySmall,
+            Text("En attente de votre approbation", style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
             Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = { onAction(attempt.id, attempt.generation, "approve") },
-                    modifier = Modifier.testTag("task_approve_${attempt.id}")) { Text("Approve") }
+                    modifier = Modifier.testTag("task_approve_${attempt.id}")) { Text("Approuver") }
                 OutlinedButton(onClick = { onAction(attempt.id, attempt.generation, "deny") },
-                    modifier = Modifier.testTag("task_deny_${attempt.id}")) { Text("Deny") }
+                    modifier = Modifier.testTag("task_deny_${attempt.id}")) { Text("Refuser") }
             }
         }
     }
