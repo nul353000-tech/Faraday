@@ -38,8 +38,8 @@ internal fun ConversationScreen(
     onSend: (String, ChatAttachment?) -> String?,
     selectedModel: LocalModelSpec,
     onSelectConversation: (String?) -> String?,
-    onDeleteConversation: (String) -> String? = { "Delete is unavailable right now." },
-    onNewPrivateConversation: () -> String? = { "Private chat is unavailable right now." },
+    onDeleteConversation: (String) -> String? = { "La suppression est momentanément indisponible." },
+    onNewPrivateConversation: () -> String? = { "La conversation privée est momentanément indisponible." },
     onEndVoice: ((String) -> Unit) -> Unit,
     onOpenVoiceCalls: () -> Unit,
     resumedVoice: Boolean,
@@ -237,7 +237,7 @@ internal fun ConversationScreen(
         // with the transcript as a full-width strip: unmissable, so
         // there's never confusion about what's saved.
         if (thread.isPrivate) {
-            Text("PRIVATE — nothing is saved",
+            Text("PRIVÉ — rien n’est enregistré",
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.error,
                 maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
@@ -246,7 +246,7 @@ internal fun ConversationScreen(
         }
         Box(Modifier.weight(1f).fillMaxWidth()) {
             Column(Modifier.fillMaxSize()) {
-                if (thread.messages.isEmpty()) Text("Type a message or start a voice call. It's all one conversation.",
+                if (thread.messages.isEmpty()) Text("Écrivez un message ou démarrez un appel vocal. Tout se déroule dans la même conversation.",
                     modifier = Modifier.padding(20.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
                     PhoneTaskPanel(taskJournal, thread.id, taskError, onPhoneTaskAction)
@@ -263,15 +263,15 @@ internal fun ConversationScreen(
                     LazyColumn(state = listState, modifier = Modifier.fillMaxSize().testTag("conversation_transcript"),
                         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = voiceClearance), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         items(thread.messages, key = { it.id }) { message ->
-                            Surface(color = if (message.role == "You") MaterialTheme.colorScheme.secondaryContainer
+                            Surface(color = if (message.role == "Vous") MaterialTheme.colorScheme.secondaryContainer
                                 else MaterialTheme.colorScheme.surfaceVariant, shape = MaterialTheme.shapes.medium) {
                                 Column(Modifier.fillMaxWidth().padding(14.dp)) {
-                                    Text(message.role + if (message.spoken) " · Spoken transcript" else "",
+                                    Text(message.role + if (message.spoken) " · Transcription vocale" else "",
                                         style = MaterialTheme.typography.labelMedium)
                                     message.attachment?.let { ChatAttachmentPreview(it, playbackEnabled = !dictating && !armed && !effectiveVoiceVisible) }
                                     SelectionContainer {
                                         when {
-                                            message.text.isBlank() -> Text(if (sending) "Thinking…" else "No reply was saved.",
+                                            message.text.isBlank() -> Text(if (sending) "Réflexion en cours…" else "Aucune réponse n’a été enregistrée.",
                                                 fontStyle = if (message.spoken) FontStyle.Italic else FontStyle.Normal,
                                                 modifier = Modifier.padding(top = 6.dp))
                                             // Issue #20 item 1: assistant replies are
@@ -290,7 +290,7 @@ internal fun ConversationScreen(
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             modifier = Modifier.fillMaxWidth().padding(top = 8.dp).clickable(enabled = pipelineBenchmarkStore != null) { benchmarkReply = message.sourceReplyId ?: message.id; showingBenchmarks = true }.testTag("reply_metrics_${message.id}"))
                                     if (!message.complete && message.role == "Jarvis" && message.text.isNotBlank() && !sending)
-                                        Text("Reply interrupted or not fully spoken", style = MaterialTheme.typography.labelSmall)
+                                        Text("Réponse interrompue ou partiellement prononcée", style = MaterialTheme.typography.labelSmall)
                                 }
                             }
                         }
@@ -300,7 +300,7 @@ internal fun ConversationScreen(
                         if (armed && liveTranscript.isNotBlank()) item(key = "live_voice_transcript") {
                             Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = MaterialTheme.shapes.medium) {
                                 Column(Modifier.fillMaxWidth().padding(14.dp)) {
-                                    Text("You · Live transcript", style = MaterialTheme.typography.labelMedium)
+                                    Text("Vous · Transcription en direct", style = MaterialTheme.typography.labelMedium)
                                     Text(liveTranscript, fontStyle = FontStyle.Italic,
                                         modifier = Modifier.padding(top = 6.dp).testTag("voice_call_live_transcript"))
                                 }
@@ -312,23 +312,23 @@ internal fun ConversationScreen(
                     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).testTag("voice_call_failure")) {
                         Text(failure.message, color = MaterialTheme.colorScheme.error)
                         TextButton(onClick = { VoiceSessionUi.dismissFailure(failure) },
-                            modifier = Modifier.testTag("voice_call_failure_dismiss")) { Text("Dismiss") }
+                            modifier = Modifier.testTag("voice_call_failure_dismiss")) { Text("Ignorer") }
                     }
                 }
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(horizontal = 16.dp)) }
                 pendingAttachment?.let { attached ->
                     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                        Text(if (attached.kind == AttachmentKind.IMAGE) "Image attached" else "Audio clip attached", modifier = Modifier.weight(1f))
+                        Text(if (attached.kind == AttachmentKind.IMAGE) "Image jointe" else "Extrait audio joint", modifier = Modifier.weight(1f))
                         TextButton(enabled = !sending && !inputBusy, onClick = {
                             ChatMediaStore.discard(context, attached); pendingUri = null
-                        }) { Text("Remove") }
+                        }) { Text("Retirer") }
                     }
                     if (!AttachmentPolicy.accepts(selectedModel, attached.kind))
-                        Text("Choose a compatible model or remove the attachment.", color = MaterialTheme.colorScheme.error,
+                        Text("Choisissez un modèle compatible ou retirez la pièce jointe.", color = MaterialTheme.colorScheme.error,
                             modifier = Modifier.padding(horizontal = 16.dp))
                 }
-                if (preparingAttachment) Text("Preparing attachment…", modifier = Modifier.padding(horizontal = 16.dp))
-                if (armed) Text("Attachments are unavailable during a voice call. End the call to add one.",
+                if (preparingAttachment) Text("Préparation de la pièce jointe…", modifier = Modifier.padding(horizontal = 16.dp))
+                if (armed) Text("Les pièces jointes ne sont pas disponibles pendant un appel vocal. Terminez l’appel pour en ajouter une.",
                     style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 16.dp))
 
                 aboveComposer()
@@ -336,12 +336,12 @@ internal fun ConversationScreen(
                 key(thread.id) {
                     ChatVoiceInput(enabled = !sending && !effectiveVoiceVisible && !armed && !preparingAttachment,
                         canSendAudio = selectedModel.supportsAudio && pendingAttachment == null,
-                        audioUnavailableReason = if (!selectedModel.supportsAudio) "This model accepts text only. Use Stop to transcribe."
-                            else if (pendingAttachment != null) "Remove the existing attachment to send audio." else null,
+                        audioUnavailableReason = if (!selectedModel.supportsAudio) "Ce modèle accepte uniquement le texte. Utilisez Arrêter pour transcrire."
+                            else if (pendingAttachment != null) "Retirez la pièce jointe actuelle pour envoyer un fichier audio." else null,
                         createRecorder = { dictationFactory?.invoke() ?: com.battlesbudz.jarvis.v2.voice.LocalChatDictation(context) },
                         onBusy = { dictating = it },
                         onAudio = { pcm, transcript ->
-                            check(selectedModel.supportsAudio && pendingAttachment == null) { "Select an audio-capable model and remove other attachments to send audio." }
+                            check(selectedModel.supportsAudio && pendingAttachment == null) { "Sélectionnez un modèle compatible avec l’audio et retirez les autres pièces jointes pour envoyer un fichier audio." }
                             var attached: ChatAttachment? = null
                             var accepted = false
                             try {
@@ -371,7 +371,7 @@ internal fun ConversationScreen(
                         // gap, the in-code half its window fix missed).
                         Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                            OutlinedTextField(value = draft, onValueChange = { draft = it }, placeholder = { Text("Message Jarvis") },
+                            OutlinedTextField(value = draft, onValueChange = { draft = it }, placeholder = { Text("Envoyer un message à Jarvis") },
                                 modifier = Modifier.weight(1f).testTag("chat_composer"), maxLines = 5, enabled = !sending && !inputBusy && (!effectiveVoiceVisible || armed),
                                 shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), trailingIcon = voiceButton,
                                 leadingIcon = if (!armed && selectedModel.supportsVision) { {
@@ -384,7 +384,7 @@ internal fun ConversationScreen(
                             IconButton(enabled = !sending && !inputBusy, onClick = { showVoice() },
                                 modifier = Modifier.testTag("voice_call_open")) {
                                 ComposerIcon(com.battlesbudz.jarvis.v2.R.drawable.ic_composer_call,
-                                    if (effectiveVoiceVisible) "Show voice call" else "Start voice call")
+                                    if (effectiveVoiceVisible) "Afficher l’appel vocal" else "Démarrer un appel vocal")
                             }
                             val canSend = if (armed) draft.isNotBlank() && pendingAttachment == null
                             else (draft.isNotBlank() || pendingAttachment != null) &&
@@ -393,7 +393,7 @@ internal fun ConversationScreen(
                                 error = onSend(draft, if (armed) null else pendingAttachment)
                                 if (error == null) { stickToBottom = true; draft = ""; pendingUri = null }
                             }, modifier = Modifier.testTag("chat_send")) {
-                                ComposerIcon(com.battlesbudz.jarvis.v2.R.drawable.ic_composer_send, if (sending) "Thinking" else "Send message")
+                                ComposerIcon(com.battlesbudz.jarvis.v2.R.drawable.ic_composer_send, if (sending) "Réflexion en cours" else "Envoyer le message")
                             }
                         }
                     }
@@ -415,23 +415,23 @@ internal fun ConversationScreen(
                     IconButton(
                         onClick = { deleteTarget = saved },
                         modifier = Modifier.testTag("delete_conversation_${saved.id}"),
-                    ) { Icon(Icons.Default.Delete, contentDescription = "Delete conversation") }
+                    ) { Icon(Icons.Default.Delete, contentDescription = "Supprimer la conversation") }
                 }
             }
-            item { TextButton(onClick = { showHistory = false; onOpenVoiceCalls() }) { Text("Saved voice calls") } }
-        } }, confirmButton = { TextButton(onClick = { showHistory = false }) { Text("Done") } })
+            item { TextButton(onClick = { showHistory = false; onOpenVoiceCalls() }) { Text("Appels vocaux enregistrés") } }
+        } }, confirmButton = { TextButton(onClick = { showHistory = false }) { Text("Terminé") } })
     deleteTarget?.let { target ->
         AlertDialog(
             onDismissRequest = { deleteTarget = null },
-            title = { Text("Delete this conversation?") },
+            title = { Text("Supprimer cette conversation ?") },
             text = { Text("\"${target.title}\" will be permanently deleted. This cannot be undone.") },
             confirmButton = {
                 TextButton(onClick = {
                     val deleteError = onDeleteConversation(target.id)
                     if (deleteError == null) deleteTarget = null else error = deleteError
-                }) { Text("Delete") }
+                }) { Text("Supprimer") }
             },
-            dismissButton = { TextButton(onClick = { deleteTarget = null }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { deleteTarget = null }) { Text("Annuler") } },
         )
     }
 }
