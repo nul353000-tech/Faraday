@@ -73,8 +73,8 @@ class MainActivity : ComponentActivity() {
         } else {
             runtime.voiceSessionArmed = false
             com.battlesbudz.jarvis.v2.voice.VoiceSessionUi.sessionAlive.value = false
-            pending.report("Microphone permission is required for Voice Calls.")
-            pending.onFinished("Voice Call could not start because microphone permission was denied.")
+            pending.report("L’autorisation du microphone est nécessaire pour les appels vocaux.")
+            pending.onFinished("L’appel vocal n’a pas pu démarrer, car l’autorisation du microphone a été refusée.")
         }
     }
 
@@ -152,7 +152,7 @@ class MainActivity : ComponentActivity() {
                 onRunReliabilityCheck = modelSetup::runReliabilityCheck,
                 onVoiceTurn = { start, report, onTranscript, onFinished ->
                     com.battlesbudz.jarvis.v2.voice.VoiceSessionUi.paused.value = false
-                    com.battlesbudz.jarvis.v2.voice.VoiceSessionUi.report("Preparing microphone…")
+                    com.battlesbudz.jarvis.v2.voice.VoiceSessionUi.report("Préparation du microphone…")
                     runtime.audioRecoveryAttempts = 0
                     runtime.returnToWakeCuePending.set(false)
                     runtime.sessionReport = report
@@ -174,12 +174,12 @@ class MainActivity : ComponentActivity() {
                         result.onSuccess {
                             runtime.conversationHistory.openCall(call)
                             runtime.voiceSessionController.linkConversation(runtime.conversationHistory.current.value.id)
-                            startVoiceDiagnostics("Voice Call ${it.id} (resumed)")
+                            startVoiceDiagnostics("Appel vocal ${it.id} (repris)")
                         }.onFailure {
-                            runtime.diagnosticRecorder.record("Voice resume failed: ${it.stackTraceToString().take(4000)}")
+                            runtime.diagnosticRecorder.record("Échec de la reprise de l’appel vocal : ${it.stackTraceToString().take(4000)}")
                         }
                         onComplete(result.exceptionOrNull()?.let {
-                            "Could not resume this call: ${it.message ?: "unknown error"}"
+                            "Impossible de reprendre cet appel : ${it.message ?: "unknown error"}"
                         })
                     }
                 },
@@ -230,7 +230,7 @@ class MainActivity : ComponentActivity() {
         onFinished: (String) -> Unit
     ) {
         if (runtime.chatBusy.value || ConversationWork.activeJobs.get() != 0) {
-            onFinished("Voice Call could not start: wait for the text response to finish.")
+            onFinished("L’appel vocal n’a pas pu démarrer : attendez la fin de la réponse écrite.")
             return
         }
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
@@ -239,7 +239,7 @@ class MainActivity : ComponentActivity() {
             return
         }
         if (!start || runtime.voiceTurnJob?.isActive == true) {
-            val message = "Voice Call turn failed: the previous turn is still finishing."
+            val message = "Échec du tour vocal : le tour précédent est encore en cours de finalisation."
             report(message)
             onFinished(message)
             return
@@ -255,7 +255,7 @@ class MainActivity : ComponentActivity() {
             startForegroundService(android.content.Intent(this, com.battlesbudz.jarvis.v2.voice.VoiceCallService::class.java))
         } catch (error: Exception) {
             runtime.endVoiceCall(report)
-            onFinished("Voice Call turn failed: background audio could not start: ${error.message}")
+            onFinished("Échec du tour vocal : l’audio en arrière-plan n’a pas pu démarrer : ${error.message}")
         }
     }
 
@@ -291,7 +291,7 @@ class MainActivity : ComponentActivity() {
         } else ""
         val diagnostics = "Jarvis OS V2 — Voice Call diagnostics for conversation $conversationId\n\n${recorder.exportForConversation(conversationId)}$handoff\n\n${com.battlesbudz.jarvis.v2.sandbox.SandboxDiagnostics.snapshot(this)}\n\n${com.battlesbudz.jarvis.v2.code.CodeDiagnostics.snapshot(this)}" + (serverVision?.let { "\n\n$it" } ?: "")
         val clipboard = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
-        clipboard.setPrimaryClip(ClipData.newPlainText("Jarvis diagnostics", diagnostics))
+        clipboard.setPrimaryClip(ClipData.newPlainText("Diagnostics de Jarvis", diagnostics))
     }
 
     private fun saveDiagnostics(onResult: (String) -> Unit) {
