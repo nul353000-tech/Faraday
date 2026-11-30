@@ -80,6 +80,7 @@ class ReminderPlanTest {
     @Test fun frenchScheduleQueriesAreRecognized() {
         for (text in listOf(
             "montre mes rappels",
+            "montre-moi mes rappels",
             "affiche mon planning",
             "où est mon rappel",
             "qu'est-ce qui est programmé",
@@ -209,7 +210,7 @@ class ReminderPlanTest {
         val created = coordinator.createReminder("go door dashing", epoch(10, 7, 16, 0))
         assertTrue("ledger write must succeed: ${created.message}", created.succeeded)
         assertTrue("receipt must claim the set honestly: ${created.message}",
-            created.message.startsWith("Rappel programmé pour le"))
+            created.message.startsWith("Rappel programmé :"))
         assertTrue("receipt must name the requested time: ${created.message}",
             created.message.contains("16:00"))
         assertEquals(1, scheduledOccurrences.size)
