@@ -4,8 +4,8 @@ import android.content.Context
 
 /** Caption recognition is display-only in direct-audio mode, never request authorization. */
 enum class VoiceInputMode(val id: String, val label: String) {
-    TRANSCRIBED_TEXT("transcribed_text", "Speech recognition"),
-    GEMMA_AUDIO("gemma_audio", "Gemma audio understanding");
+    TRANSCRIBED_TEXT("transcribed_text", "Reconnaissance vocale"),
+    GEMMA_AUDIO("gemma_audio", "Compréhension audio de Gemma");
 
     companion object {
         fun fromId(id: String?): VoiceInputMode = entries.firstOrNull { it.id == id } ?: TRANSCRIBED_TEXT
