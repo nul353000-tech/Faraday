@@ -46,8 +46,8 @@ internal fun VoiceCallDetailScreen(
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(call.title ?: "Voice Call", style = MaterialTheme.typography.headlineSmall)
-            TextButton(onClick = onBack, enabled = !resuming) { Text("Back") }
+            Text(call.title ?: "Appel vocal", style = MaterialTheme.typography.headlineSmall)
+            TextButton(onClick = onBack, enabled = !resuming) { Text("Retour") }
         }
         Text(
             DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)
@@ -55,14 +55,14 @@ internal fun VoiceCallDetailScreen(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        TextButton(onClick = { showBenchmarks = true }) { Text("Call benchmarks · view / export") }
+        TextButton(onClick = { showBenchmarks = true }) { Text("Mesures de l’appel · consulter / exporter") }
         Column(
             Modifier.weight(1f).fillMaxWidth().verticalScroll(scrollState),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             call.transcript.forEach { entry ->
                 val label = if (entry.role == "Jarvis" && entry.delivery != null &&
-                    entry.delivery.state != com.battlesbudz.jarvis.v2.voice.SpeechDeliveryState.COMPLETED) "Jarvis (generated)" else entry.role
+                    entry.delivery.state != com.battlesbudz.jarvis.v2.voice.SpeechDeliveryState.COMPLETED) "Jarvis (généré)" else entry.role
                 Text(
                     "$label: ${entry.text}",
                     fontStyle = if (entry.role == "You") androidx.compose.ui.text.font.FontStyle.Italic else androidx.compose.ui.text.font.FontStyle.Normal,
@@ -72,23 +72,23 @@ internal fun VoiceCallDetailScreen(
                 if (entry.role == "Jarvis") {
                     entry.delivery?.let { delivery ->
                         if (delivery.state != com.battlesbudz.jarvis.v2.voice.SpeechDeliveryState.COMPLETED) {
-                            Text("Playback ${delivery.state.name.lowercase()}. Completed spoken text: " +
-                                delivery.deliveredText.ifBlank { "None" } +
-                                if (delivery.partialSpanIndex != null) " · Last segment partly played." else "",
+                            Text("Lecture ${delivery.state.name.lowercase()}. Texte effectivement prononcé : " +
+                                delivery.deliveredText.ifBlank { "Aucun" } +
+                                if (delivery.partialSpanIndex != null) " · Dernier segment partiellement lu." else "",
                                 style = MaterialTheme.typography.bodySmall)
                         }
                     }
-                    entry.actions.forEach { action -> Text("Action result: ${action.message}", style = MaterialTheme.typography.bodySmall) }
+                    entry.actions.forEach { action -> Text("Résultat de l’action : ${action.message}", style = MaterialTheme.typography.bodySmall) }
                     entry.latency?.let { TurnLatencyFooter(it) }
                 }
             }
             call.taskStatus?.let { task ->
-                Text("Task status: ${task.state}", style = MaterialTheme.typography.labelLarge)
+                Text("État de la tâche : ${task.state}", style = MaterialTheme.typography.labelLarge)
                 task.completedSteps.forEach { Text("✓ $it", style = MaterialTheme.typography.bodySmall) }
                 task.pendingSteps.forEach { Text("○ $it", style = MaterialTheme.typography.bodySmall) }
             }
         }
-        TextButton(onClick = onContinueChat, enabled = !resuming) { Text("Continue in chat") }
+        TextButton(onClick = onContinueChat, enabled = !resuming) { Text("Continuer dans la conversation") }
         resumeError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         Button(onClick = {
             if (!resuming) {
@@ -101,7 +101,7 @@ internal fun VoiceCallDetailScreen(
                 }
             }
         }, enabled = !resuming, modifier = Modifier.fillMaxWidth()) {
-            Text(if (resuming) "Preparing call…" else "Resume conversation")
+            Text(if (resuming) "Préparation de l’appel…" else "Reprendre la conversation")
         }
     }
 }
