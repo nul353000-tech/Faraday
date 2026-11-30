@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">Faraday</string>
+    <string name="keyboard_microphone_label">Relais du microphone du clavier Jarvis</string>
+    <string name="keyboard_microphone_description">Donne la priorité à l’appui sur le bouton du microphone du clavier plutôt qu’à l’écoute de Jarvis. Vérifie uniquement le libellé ou l’identifiant du contrôle touché dans le clavier sélectionné. Ne lit pas le texte saisi et ne suspend pas l’écoute lorsque le clavier est visible. Jarvis reprend automatiquement après la fin de l’enregistrement.</string>
+    <string name="screen_control_label">Contrôle de l’écran par Jarvis</string>
+    <string name="screen_control_description">Permet à Jarvis de voir l’écran actuel et, pendant une tâche que vous avez approuvée, d’appuyer sur des boutons, de faire défiler des listes et de saisir du texte. Jarvis se met en pause lorsque vous touchez l’écran et affiche un bouton flottant Arrêter jusqu’à la fin de la tâche.</string>
+</resources>
