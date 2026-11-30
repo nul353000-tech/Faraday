@@ -73,10 +73,10 @@ private fun McpConnecterDialog(
     val scope = rememberCoroutineScope()
     AlertDialog(
         onDismissRequest = { if (!connecting) onDismiss() },
-        title = { Text("Connecterer un serveur MCP") },
+        title = { Text("Connecter un serveur MCP") },
         text = {
             Column {
-                Text("Saisissez l’URL du serveur. Seuls les outils gratuits sont activés par défaut ; les outils payants et les tarifs inconnus nécessitent votre validation.,
+                Text("Saisissez l’URL du serveur. Seuls les outils gratuits sont activés par défaut ; les outils payants et les tarifs inconnus nécessitent votre validation.",
                     style = MaterialTheme.typography.bodySmall)
                 OutlinedTextField(
                     value = name, onValueChange = { name = it },
