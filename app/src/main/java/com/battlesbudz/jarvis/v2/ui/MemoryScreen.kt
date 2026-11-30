@@ -90,7 +90,7 @@ internal fun MemoryScreen(
             } catch (t: Throwable) {
                 if (t is kotlinx.coroutines.CancellationException) throw t
                 snapshot = null
-                storageError = t.message ?: "Memory manager could not reload saved memories."
+                storageError = t.message ?: "Le gestionnaire de mémoire n’a pas pu recharger les souvenirs enregistrés."
             }
         }
     }
@@ -107,7 +107,7 @@ internal fun MemoryScreen(
                 } else actionError = result.message
             } catch (t: Throwable) {
                 if (t is kotlinx.coroutines.CancellationException) throw t
-                actionError = t.message ?: "Memory operation failed."
+                actionError = t.message ?: "L’opération sur la mémoire a échoué."
             } finally { busy = false }
         }
     }
@@ -135,7 +135,7 @@ internal fun MemoryScreen(
     }
     fun beginAdd() {
         correctionId = null; correctionRevision = null; draft = ""; sourceEventId = UUID.randomUUID().toString(); sourceCreatedAtMs = System.currentTimeMillis()
-        val suggestion = MemoryWiki.suggest("New memory")
+        val suggestion = MemoryWiki.suggest("Nouveau souvenir")
         categoryName = suggestion.category.name; topic = suggestion.topic; categoryOverridden = false; topicOverridden = false; actionError = null; showEditor = true
     }
     fun beginCorrection(record: MemoryRecord) {
@@ -155,7 +155,7 @@ internal fun MemoryScreen(
     fun requestDelete(record: MemoryRecord) { confirmDeleteId = record.id; confirmDeleteRevision = record.revision }
     fun requestEraseAll() {
         val current = snapshot
-        if (current == null) actionError = storageError ?: "Saved memories are unavailable."
+        if (current == null) actionError = storageError ?: "Les souvenirs enregistrés ne sont pas disponibles."
         else { eraseGeneration = current.generation; confirmDeleteAll = true; actionError = null }
     }
 
@@ -166,11 +166,11 @@ internal fun MemoryScreen(
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(Modifier.fillMaxSize().safeDrawingPadding()) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("Memory", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
-                Row { TextButton(onClick = ::beginAdd, enabled = !busy, modifier = Modifier.testTag("memory_new")) { Text("Add") }; TextButton(onClick = onOpenChat, enabled = !busy, modifier = Modifier.testTag("memory_back")) { Text("Back") } }
+                Text("Mémoire", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
+                Row { TextButton(onClick = ::beginAdd, enabled = !busy, modifier = Modifier.testTag("memory_new")) { Text("Ajouter") }; TextButton(onClick = onOpenChat, enabled = !busy, modifier = Modifier.testTag("memory_back")) { Text("Retour") } }
             }
             if (callActive) ActiveCallStrip(callStatus, onOpenVoice, onEndCall, { notice = it })
-            if (selectedPage == null && selectedDetail == null) OutlinedTextField(value = query, onValueChange = { query = it }, singleLine = true, label = { Text(if (tab == 0) "Search approved memories" else "Search this list") }, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).testTag("memory_search_input"))
+            if (selectedPage == null && selectedDetail == null) OutlinedTextField(value = query, onValueChange = { query = it }, singleLine = true, label = { Text(if (tab == 0) "Rechercher dans les souvenirs approuvés" else "Rechercher dans cette liste") }, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).testTag("memory_search_input"))
             storageError?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(horizontal = 16.dp).testTag("memory_error")) }
             actionError?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(horizontal = 16.dp).testTag("memory_error_action")) }
             notice?.let { Text(it, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 16.dp).testTag("memory_notice")) }
@@ -193,7 +193,7 @@ internal fun MemoryScreen(
                             // Two tabs since the review queue was removed (2026-11-01);
                             // a persisted tab index from the three-tab layout coerces to History.
                             val shownTab = if (tab == 0) 0 else 1
-                            TabRow(selectedTabIndex = shownTab, modifier = Modifier.padding(horizontal = 16.dp)) { Tab(shownTab == 0, { tab = 0 }, text = { Text("Wiki") }, modifier = Modifier.testTag("memory_wiki_tab")); Tab(shownTab == 1, { tab = 1 }, text = { Text("History") }, modifier = Modifier.testTag("memory_history_tab")) }
+                            TabRow(selectedTabIndex = shownTab, modifier = Modifier.padding(horizontal = 16.dp)) { Tab(shownTab == 0, { tab = 0 }, text = { Text("Wiki") }, modifier = Modifier.testTag("memory_wiki_tab")); Tab(shownTab == 1, { tab = 1 }, text = { Text("Historique") }, modifier = Modifier.testTag("memory_history_tab")) }
                             when (shownTab) {
                                 0 -> WikiHome(index, onOpenPage = { pageId = it }, onEraseAll = ::requestEraseAll, embeddingSetup = embeddingSetup, dreamJournal = dreamEntries)
                                 else -> HistoryList(snapshot?.memories.orEmpty(), busy, onCorrect = ::beginCorrection, onOrganize = ::beginOrganize, onDelete = ::requestDelete, onOpen = { detailId = it.id }, onEraseAll = ::requestEraseAll)
@@ -203,9 +203,9 @@ internal fun MemoryScreen(
                 }
             }
             NavigationBar(modifier = Modifier.padding(horizontal = 16.dp)) {
-                NavigationBarItem(selected = false, onClick = onOpenChat, icon = {}, label = { Text("Chat") }, modifier = Modifier.testTag("memory_nav_chat"))
-                NavigationBarItem(selected = false, onClick = onOpenVoice, icon = {}, label = { Text("Voice") }, modifier = Modifier.testTag("memory_nav_voice"))
-                NavigationBarItem(selected = true, onClick = {}, icon = {}, label = { Text("Memory") }, modifier = Modifier.testTag("memory_nav_memory"))
+                NavigationBarItem(selected = false, onClick = onOpenChat, icon = {}, label = { Text("Discussion") }, modifier = Modifier.testTag("memory_nav_chat"))
+                NavigationBarItem(selected = false, onClick = onOpenVoice, icon = {}, label = { Text("Voix") }, modifier = Modifier.testTag("memory_nav_voice"))
+                NavigationBarItem(selected = true, onClick = {}, icon = {}, label = { Text("Mémoire") }, modifier = Modifier.testTag("memory_nav_memory"))
             }
         }
     }
@@ -218,60 +218,60 @@ internal fun MemoryScreen(
             // committed on save, the same immediate propose+approve the capture
             // paths use; approving a correction supersedes its target at once.
             mutate({
-                val proposed = memoryOs.propose(MemoryProposal(content = draft, source = MemorySource(sourceEventId, "manual entry", sourceCreatedAtMs), wikiAssignment = MemoryWikiAssignment(category, topic), correctsMemoryId = correctionId, expectedTargetRevision = correctionRevision))
+                val proposed = memoryOs.propose(MemoryProposal(content = draft, source = MemorySource(sourceEventId, "saisie manuelle", sourceCreatedAtMs), wikiAssignment = MemoryWikiAssignment(category, topic), correctsMemoryId = correctionId, expectedTargetRevision = correctionRevision))
                 val record = proposed.memory
                 if (proposed.outcome == MemoryOutcome.CREATED && record != null) {
                     val approved = memoryOs.approve(record.id)
-                    if (approved.outcome == MemoryOutcome.APPROVED) MemoryResult(MemoryOutcome.APPROVED, "Memory saved.", approved.memory) else approved
+                    if (approved.outcome == MemoryOutcome.APPROVED) MemoryResult(MemoryOutcome.APPROVED, "Souvenir enregistré.", approved.memory) else approved
                 } else proposed
             }) { showEditor = false; correctionId = null; correctionRevision = null }
         })
     organizeTarget?.let { record -> OrganizeDialog(record, organizeCategory, organizeTopic, actionError, busy, onCategory = { organizeCategoryName = it.name }, onTopic = { organizeTopic = it }, onDismiss = { organizeId = null; organizeRevision = null }, onSave = { mutate({ memoryOs.assignWiki(record.id, organizeRevision, MemoryWikiAssignment(organizeCategory, organizeTopic)) }) { organizeId = null; organizeRevision = null } }) }
-    deleteTarget?.let { record -> AlertDialog(modifier = Modifier.semantics { testTagsAsResourceId = true }, onDismissRequest = { if (!busy) confirmDeleteId = null }, title = { Text("Erase this memory?") }, text = { Column { Text("This also erases linked corrections."); actionError?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("memory_error")) } } }, confirmButton = { TextButton(onClick = { mutate({ memoryOs.delete(record.id, confirmDeleteRevision) }) { confirmDeleteId = null } }, enabled = !busy, modifier = Modifier.testTag("memory_delete_confirm")) { Text("Erase") } }, dismissButton = { TextButton(onClick = { confirmDeleteId = null }, enabled = !busy, modifier = Modifier.testTag("memory_delete_cancel")) { Text("Cancel") } }) }
-    if (confirmDeleteAll) AlertDialog(modifier = Modifier.semantics { testTagsAsResourceId = true }, onDismissRequest = { if (!busy) confirmDeleteAll = false }, title = { Text("Erase all memories?") }, text = { Column { Text("This permanently erases every saved memory and correction."); actionError?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("memory_error")) } } }, confirmButton = { TextButton(onClick = { val generation = eraseGeneration; if (generation == null) actionError = "Saved memories are unavailable." else mutate({ memoryOs.deleteAll(generation) }) { confirmDeleteAll = false; eraseGeneration = null; pageId = null; detailId = null } }, enabled = !busy && eraseGeneration != null, modifier = Modifier.testTag("memory_delete_all_confirm")) { Text("Erase all") } }, dismissButton = { TextButton(onClick = { confirmDeleteAll = false; eraseGeneration = null }, enabled = !busy) { Text("Cancel") } })
+    deleteTarget?.let { record -> AlertDialog(modifier = Modifier.semantics { testTagsAsResourceId = true }, onDismissRequest = { if (!busy) confirmDeleteId = null }, title = { Text("Effacer ce souvenir ?") }, text = { Column { Text("Cela effacera également les corrections associées."); actionError?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("memory_error")) } } }, confirmButton = { TextButton(onClick = { mutate({ memoryOs.delete(record.id, confirmDeleteRevision) }) { confirmDeleteId = null } }, enabled = !busy, modifier = Modifier.testTag("memory_delete_confirm")) { Text("Effacer") } }, dismissButton = { TextButton(onClick = { confirmDeleteId = null }, enabled = !busy, modifier = Modifier.testTag("memory_delete_cancel")) { Text("Annuler") } }) }
+    if (confirmDeleteAll) AlertDialog(modifier = Modifier.semantics { testTagsAsResourceId = true }, onDismissRequest = { if (!busy) confirmDeleteAll = false }, title = { Text("Effacer tous les souvenirs ?") }, text = { Column { Text("Cette action efface définitivement tous les souvenirs et toutes les corrections enregistrés."); actionError?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("memory_error")) } } }, confirmButton = { TextButton(onClick = { val generation = eraseGeneration; if (generation == null) actionError = "Les souvenirs enregistrés ne sont pas disponibles." else mutate({ memoryOs.deleteAll(generation) }) { confirmDeleteAll = false; eraseGeneration = null; pageId = null; detailId = null } }, enabled = !busy && eraseGeneration != null, modifier = Modifier.testTag("memory_delete_all_confirm")) { Text("Tout effacer") } }, dismissButton = { TextButton(onClick = { confirmDeleteAll = false; eraseGeneration = null }, enabled = !busy) { Text("Annuler") } })
     }
 }
 
-@Composable private fun ActiveCallStrip(status: String, onReturn: () -> Unit, onEnd: (((String) -> Unit) -> Unit)?, notice: (String) -> Unit) = Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) { Text(if (status.isBlank()) "Voice call active" else "Voice call active · $status", style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).testTag("voice_call_status")); TextButton(onClick = onReturn, modifier = Modifier.testTag("memory_call_return")) { Text("Return") }; TextButton(onClick = { onEnd?.invoke(notice) }, modifier = Modifier.testTag("voice_call_end")) { Text("End") } }
+@Composable private fun ActiveCallStrip(status: String, onReturn: () -> Unit, onEnd: (((String) -> Unit) -> Unit)?, notice: (String) -> Unit) = Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) { Text(if (status.isBlank()) "Appel vocal en cours" else "Appel vocal en cours · $status", style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).testTag("voice_call_status")); TextButton(onClick = onReturn, modifier = Modifier.testTag("memory_call_return")) { Text("Revenir") }; TextButton(onClick = { onEnd?.invoke(notice) }, modifier = Modifier.testTag("voice_call_end")) { Text("Terminer") } }
 
 @Composable
 private fun MemoryEditorDialog(draft: String, topic: String, category: WikiCategory, categoryOverridden: Boolean, topicOverridden: Boolean, isCorrection: Boolean, correction: MemoryRecord?, error: String?, busy: Boolean, onDraft: (String) -> Unit, onTopic: (String) -> Unit, onCategory: (WikiCategory) -> Unit, onDismiss: () -> Unit, onSave: () -> Unit) = AlertDialog(
     modifier = Modifier.semantics { testTagsAsResourceId = true },
     onDismissRequest = onDismiss,
-    title = { Text(if (isCorrection) "Correct memory" else "Add a memory") },
+    title = { Text(if (isCorrection) "Corriger le souvenir" else "Ajouter un souvenir") },
     text = { Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedTextField(draft, onDraft, label = { Text("What should be remembered?") }, modifier = Modifier.fillMaxWidth().testTag("memory_new_content"), maxLines = 5)
-        Text("Category", style = MaterialTheme.typography.labelLarge)
+        OutlinedTextField(draft, onDraft, label = { Text("Que faut-il retenir ?") }, modifier = Modifier.fillMaxWidth().testTag("memory_new_content"), maxLines = 5)
+        Text("Catégorie", style = MaterialTheme.typography.labelLarge)
         androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.testTag("memory_category_picker")) { items(WikiCategory.entries, key = { it.name }) { item -> FilterChip(selected = item == category, onClick = { onCategory(item) }, label = { Text(item.title) }, modifier = Modifier.testTag("memory_category_${item.id}")) } }
-        OutlinedTextField(topic, onTopic, label = { Text("Topic") }, modifier = Modifier.fillMaxWidth().testTag("memory_topic_input"))
-        if (!categoryOverridden || !topicOverridden) Text("Category and topic are suggested from your wording; you can choose either.", style = MaterialTheme.typography.bodySmall)
-        if (correction != null) Text("Replaces: ${correction.content}", style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        else if (isCorrection) Text("Saving applies this correction right away.", style = MaterialTheme.typography.bodySmall)
+        OutlinedTextField(topic, onTopic, label = { Text("Sujet") }, modifier = Modifier.fillMaxWidth().testTag("memory_topic_input"))
+        if (!categoryOverridden || !topicOverridden) Text("La catégorie et le sujet sont proposés à partir de votre texte ; vous pouvez les modifier.", style = MaterialTheme.typography.bodySmall)
+        if (correction != null) Text("Remplace : ${correction.content}", style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        else if (isCorrection) Text("L’enregistrement applique immédiatement cette correction.", style = MaterialTheme.typography.bodySmall)
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("memory_error")) }
     } },
-    confirmButton = { TextButton(onClick = onSave, enabled = draft.isNotBlank() && topic.isNotBlank() && !busy, modifier = Modifier.semantics { testTagsAsResourceId = true }.testTag("memory_propose")) { Text(if (isCorrection) "Submit correction" else "Add") } },
-    dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    confirmButton = { TextButton(onClick = onSave, enabled = draft.isNotBlank() && topic.isNotBlank() && !busy, modifier = Modifier.semantics { testTagsAsResourceId = true }.testTag("memory_propose")) { Text(if (isCorrection) "Envoyer la correction" else "Ajouter") } },
+    dismissButton = { TextButton(onClick = onDismiss) { Text("Annuler") } },
 )
 
 @Composable
 private fun OrganizeDialog(record: MemoryRecord, category: WikiCategory, topic: String, error: String?, busy: Boolean, onCategory: (WikiCategory) -> Unit, onTopic: (String) -> Unit, onDismiss: () -> Unit, onSave: () -> Unit) = AlertDialog(
     modifier = Modifier.semantics { testTagsAsResourceId = true },
     onDismissRequest = onDismiss,
-    title = { Text("Organize memory") },
+    title = { Text("Organiser le souvenir") },
     text = { Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(record.content, maxLines = 3, overflow = TextOverflow.Ellipsis)
         androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.testTag("memory_organize_category_picker")) { items(WikiCategory.entries, key = { it.name }) { item -> FilterChip(selected = item == category, onClick = { onCategory(item) }, label = { Text(item.title) }, modifier = Modifier.testTag("memory_organize_category_${item.id}")) } }
-        OutlinedTextField(topic, onTopic, label = { Text("Topic") }, modifier = Modifier.fillMaxWidth().testTag("memory_organize_topic"))
+        OutlinedTextField(topic, onTopic, label = { Text("Sujet") }, modifier = Modifier.fillMaxWidth().testTag("memory_organize_topic"))
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("memory_error")) }
     } },
-    confirmButton = { TextButton(onClick = onSave, enabled = topic.isNotBlank() && !busy, modifier = Modifier.testTag("memory_assign")) { Text("Save") } },
-    dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    confirmButton = { TextButton(onClick = onSave, enabled = topic.isNotBlank() && !busy, modifier = Modifier.testTag("memory_assign")) { Text("Enregistrer") } },
+    dismissButton = { TextButton(onClick = onDismiss) { Text("Annuler") } },
 )
 
 /**
  * Memory embeddings row (memory RAG Unit 2): the install surface for the semantic
  * recall model. State comes from the setup controller, whose installed check is the
- * store's pin verification — the row can only say "Installed" about a verified file,
+ * store's pin verification — the row can only say "Installé" about a verified file,
  * and failures show the acquisition layer's own message.
  */
 @Composable
@@ -291,22 +291,22 @@ private fun MemoryEmbeddingsCard(controller: MemoryEmbeddingSetupController) {
     }
     Card(Modifier.fillMaxWidth().testTag("memory_embeddings_card"), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("Memory embeddings", style = MaterialTheme.typography.titleMedium)
+            Text("Représentations vectorielles de la mémoire", style = MaterialTheme.typography.titleMedium)
             when (val current = state) {
-                null -> Text("Checking the embedding model…", style = MaterialTheme.typography.bodySmall)
+                null -> Text("Vérification du modèle de représentation…", style = MaterialTheme.typography.bodySmall)
                 is MemoryEmbeddingSetupState.NotInstalled -> {
-                    Text("Semantic recall model (EmbeddingGemma 2) is not installed. With it, memory recall understands meaning, not just keywords.", style = MaterialTheme.typography.bodySmall)
-                    if (current.savedBytes > 0L) Text("A partial download (${formatMegabytes(current.savedBytes)}) is saved on this phone; installing resumes it.", style = MaterialTheme.typography.bodySmall)
-                    Button(onClick = ::install, modifier = Modifier.testTag("memory_embeddings_install")) { Text("Install (${formatMegabytes(current.downloadBytes)})") }
+                    Text("Le modèle de recherche sémantique (EmbeddingGemma 2) n’est pas installé. Il permet de retrouver les souvenirs par leur sens, et pas uniquement par mots-clés.", style = MaterialTheme.typography.bodySmall)
+                    if (current.savedBytes > 0L) Text("Un téléchargement partiel (${formatMegabytes(current.savedBytes)}) est enregistré sur ce téléphone ; l’installation le reprendra.", style = MaterialTheme.typography.bodySmall)
+                    Button(onClick = ::install, modifier = Modifier.testTag("memory_embeddings_install")) { Text("Installer (${formatMegabytes(current.downloadBytes)})") }
                 }
                 is MemoryEmbeddingSetupState.Downloading -> {
                     LinearProgressIndicator(progress = { if (current.totalBytes > 0L) (current.downloadedBytes.toFloat() / current.totalBytes).coerceIn(0f, 1f) else 0f }, modifier = Modifier.fillMaxWidth().testTag("memory_embeddings_progress"))
-                    Text("Downloading… ${formatMegabytes(current.downloadedBytes)} of ${formatMegabytes(current.totalBytes)}", style = MaterialTheme.typography.bodySmall)
+                    Text("Téléchargement… ${formatMegabytes(current.downloadedBytes)} sur ${formatMegabytes(current.totalBytes)}", style = MaterialTheme.typography.bodySmall)
                 }
-                is MemoryEmbeddingSetupState.Installed -> Text("Installed (${formatMegabytes(current.sizeBytes)}) — semantic memory recall is on. New memories are indexed in the background.", style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("memory_embeddings_installed"))
+                is MemoryEmbeddingSetupState.Installed -> Text("Installé (${formatMegabytes(current.sizeBytes)}) — la recherche sémantique est activée. Les nouveaux souvenirs sont indexés en arrière-plan.", style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("memory_embeddings_installed"))
                 is MemoryEmbeddingSetupState.Failed -> {
                     Text(current.message, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("memory_embeddings_error"))
-                    Button(onClick = ::install, modifier = Modifier.testTag("memory_embeddings_retry")) { Text("Try again") }
+                    Button(onClick = ::install, modifier = Modifier.testTag("memory_embeddings_retry")) { Text("Réessayer") }
                 }
             }
         }
@@ -324,15 +324,15 @@ private fun MemoryEmbeddingsCard(controller: MemoryEmbeddingSetupController) {
 private fun MemoryDreamJournalCard(entries: List<DreamRunEntry>) {
     Card(Modifier.fillMaxWidth().testTag("memory_dream_journal"), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("Dream journal", style = MaterialTheme.typography.titleMedium)
+            Text("Journal des rêves", style = MaterialTheme.typography.titleMedium)
             if (entries.isEmpty()) {
-                Text("No dream runs yet. The nightly synthesis pass journals every run here, including skipped and dry-run nights.", style = MaterialTheme.typography.bodySmall)
+                Text("Aucune synthèse nocturne pour le moment. Chaque exécution y sera répertoriée, y compris celles ignorées ou effectuées à blanc.", style = MaterialTheme.typography.bodySmall)
             } else {
                 entries.takeLast(10).asReversed().forEach { entry ->
                     val outcomeLabel = when {
-                        !entry.isComplete -> "in progress"
-                        entry.outcome == DreamRunOutcome.COMPLETED && entry.dryRun -> "dry run"
-                        else -> entry.outcome?.name?.lowercase()?.replace('_', ' ') ?: "unknown"
+                        !entry.isComplete -> "en cours"
+                        entry.outcome == DreamRunOutcome.COMPLETED && entry.dryRun -> "simulation"
+                        else -> entry.outcome?.name?.lowercase()?.replace('_', ' ') ?: "inconnu"
                     }
                     Text("${dateLabel(entry.startedAtMs)} · $outcomeLabel", style = MaterialTheme.typography.labelLarge, modifier = Modifier.testTag("memory_dream_run_${entry.runId}"))
                     val synthesized = entry.committedOf(DreamVerb.SYNTHESIZE) + entry.committedOf(DreamVerb.CREATE)
@@ -342,9 +342,9 @@ private fun MemoryDreamJournalCard(entries: List<DreamRunEntry>) {
                     )
                     entry.outputs.forEach { output ->
                         val actionLabel = when (output.action) {
-                            DreamOutputAction.COMMITTED -> "committed"
-                            DreamOutputAction.WOULD_COMMIT -> "would commit (dry run)"
-                            DreamOutputAction.JOURNALED -> "dropped"
+                            DreamOutputAction.COMMITTED -> "appliqué"
+                            DreamOutputAction.WOULD_COMMIT -> "serait appliqué (simulation)"
+                            DreamOutputAction.JOURNALED -> "ignoré"
                             DreamOutputAction.NONE -> "no-op"
                         }
                         val detail = output.content?.let { " — $it" } ?: ""
@@ -363,13 +363,13 @@ private fun MemoryDreamJournalCard(entries: List<DreamRunEntry>) {
 
 private fun formatMegabytes(bytes: Long): String = "%.0f MB".format(bytes / 1_048_576.0)
 
-@Composable private fun WikiHome(index: MemoryWikiIndex?, onOpenPage: (String) -> Unit, onEraseAll: () -> Unit, embeddingSetup: MemoryEmbeddingSetupController? = null, dreamJournal: List<DreamRunEntry> = emptyList()) = LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) { if (embeddingSetup != null) item(key = "memory_embeddings") { MemoryEmbeddingsCard(embeddingSetup) }; item(key = "memory_dream_journal") { MemoryDreamJournalCard(dreamJournal) }; item { Column { Text("Your personal wiki", style = MaterialTheme.typography.headlineSmall); Text("Organized from approved memories", style = MaterialTheme.typography.bodySmall) } }; if (index == null) item { Text("Loading saved memories…") } else { items(index.categoryPages, key = { it.id }) { page -> Card(Modifier.fillMaxWidth().testTag("memory_category_row_${page.category.id}").clickable { onOpenPage(page.id) }, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) { Row(Modifier.padding(16.dp)) { Text(page.title.take(1), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(end = 12.dp)); Text(page.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f)); Text("${page.records.size} ›") } } }; val recent = index.pages.filter { it.id.startsWith("topic:") && it.records.isNotEmpty() }.sortedByDescending { it.updatedAtMs }.take(6); if (recent.isNotEmpty()) { item { Text("Recently updated", style = MaterialTheme.typography.titleMedium) }; items(recent, key = { "recent:${it.id}" }) { page -> TextButton(onClick = { onOpenPage(page.id) }, modifier = Modifier.fillMaxWidth().testTag("memory_topic_row_${page.id}")) { Text(page.title, Modifier.weight(1f)); Text(dateLabel(page.updatedAtMs)) } } }; if (index.memories.isNotEmpty()) item { TextButton(onClick = onEraseAll, modifier = Modifier.testTag("memory_erase_all")) { Text("Erase all memories") } } } }
+@Composable private fun WikiHome(index: MemoryWikiIndex?, onOpenPage: (String) -> Unit, onEraseAll: () -> Unit, embeddingSetup: MemoryEmbeddingSetupController? = null, dreamJournal: List<DreamRunEntry> = emptyList()) = LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) { if (embeddingSetup != null) item(key = "memory_embeddings") { MemoryEmbeddingsCard(embeddingSetup) }; item(key = "memory_dream_journal") { MemoryDreamJournalCard(dreamJournal) }; item { Column { Text("Votre wiki personnel", style = MaterialTheme.typography.headlineSmall); Text("Organisé à partir des souvenirs approuvés", style = MaterialTheme.typography.bodySmall) } }; if (index == null) item { Text("Chargement des souvenirs enregistrés…") } else { items(index.categoryPages, key = { it.id }) { page -> Card(Modifier.fillMaxWidth().testTag("memory_category_row_${page.category.id}").clickable { onOpenPage(page.id) }, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) { Row(Modifier.padding(16.dp)) { Text(page.title.take(1), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(end = 12.dp)); Text(page.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f)); Text("${page.records.size} ›") } } }; val recent = index.pages.filter { it.id.startsWith("topic:") && it.records.isNotEmpty() }.sortedByDescending { it.updatedAtMs }.take(6); if (recent.isNotEmpty()) { item { Text("Recently updated", style = MaterialTheme.typography.titleMedium) }; items(recent, key = { "recent:${it.id}" }) { page -> TextButton(onClick = { onOpenPage(page.id) }, modifier = Modifier.fillMaxWidth().testTag("memory_topic_row_${page.id}")) { Text(page.title, Modifier.weight(1f)); Text(dateLabel(page.updatedAtMs)) } } }; if (index.memories.isNotEmpty()) item { TextButton(onClick = onEraseAll, modifier = Modifier.testTag("memory_erase_all")) { Text("Effacer tous les souvenirs") } } } }
 
-@Composable private fun SearchList(rows: List<MemoryRecord>, tab: Int, onClear: () -> Unit, onOpen: (MemoryRecord) -> Unit) = LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { item { TextButton(onClick = onClear, modifier = Modifier.testTag("memory_search")) { Text("Clear search") } }; if (rows.isEmpty()) item { Text(if (tab == 0) "No approved memories match that search." else "No memories match that search.") }; items(rows, key = { it.id }) { record -> MemorySearchCard(record, onClick = { onOpen(record) }) } }
-@Composable private fun MemorySearchCard(record: MemoryRecord, onClick: () -> Unit) = Card(Modifier.fillMaxWidth().clickable(onClick = onClick).testTag("memory_search_result_${record.id}")) { Column(Modifier.padding(14.dp)) { Text(record.content); Text(record.placement().second, style = MaterialTheme.typography.labelSmall); Text("Captured from ${record.source.screenSourceLabel()} · ${dateLabel(record.source.createdAtMs)}", style = MaterialTheme.typography.labelSmall) } }
+@Composable private fun SearchList(rows: List<MemoryRecord>, tab: Int, onClear: () -> Unit, onOpen: (MemoryRecord) -> Unit) = LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { item { TextButton(onClick = onClear, modifier = Modifier.testTag("memory_search")) { Text("Effacer la recherche") } }; if (rows.isEmpty()) item { Text(if (tab == 0) "Aucun souvenir approuvé ne correspond à cette recherche." else "Aucun souvenir ne correspond à cette recherche.") }; items(rows, key = { it.id }) { record -> MemorySearchCard(record, onClick = { onOpen(record) }) } }
+@Composable private fun MemorySearchCard(record: MemoryRecord, onClick: () -> Unit) = Card(Modifier.fillMaxWidth().clickable(onClick = onClick).testTag("memory_search_result_${record.id}")) { Column(Modifier.padding(14.dp)) { Text(record.content); Text(record.placement().second, style = MaterialTheme.typography.labelSmall); Text("Enregistré depuis ${record.source.screenSourceLabel()} · ${dateLabel(record.source.createdAtMs)}", style = MaterialTheme.typography.labelSmall) } }
 
 private fun MemoryRecord.matches(query: String): Boolean { val needle = query.trim().lowercase(); val placement = placement(); return listOf(content, source.eventSource, placement.first.title, placement.second, source.provenance.joinToString { it.label ?: it.kind }).any { needle in it.lowercase() } }
 internal fun MemoryRecord.placement(): Pair<WikiCategory, String> { val a = wikiAssignment ?: MemoryWiki.suggest(this); return a.category to a.topic }
-private fun MemorySource.screenSourceLabel(): String = when { eventSource.contains("voice", true) -> "Voice conversation"; eventSource.contains("manual", true) -> "Manual entry"; eventSource.contains("text", true) -> "Text conversation"; else -> eventSource }
+private fun MemorySource.screenSourceLabel(): String = when { eventSource.contains("voice", true) -> "Conversation vocale"; eventSource.contains("manual", true) -> "Saisie manuelle"; eventSource.contains("text", true) -> "Conversation écrite"; else -> eventSource }
 private fun memoryColorScheme() = darkColorScheme(primary = androidx.compose.ui.graphics.Color(0xFF67E8F9), secondary = androidx.compose.ui.graphics.Color(0xFF22D3EE), background = androidx.compose.ui.graphics.Color(0xFF101316), surface = androidx.compose.ui.graphics.Color(0xFF171B1F), surfaceVariant = androidx.compose.ui.graphics.Color(0xFF222A30))
 internal fun dateLabel(time: Long): String = DateFormat.getDateInstance(DateFormat.SHORT).format(Date(time))
