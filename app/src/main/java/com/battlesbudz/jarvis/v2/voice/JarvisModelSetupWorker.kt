@@ -34,11 +34,11 @@ class JarvisModelSetupWorker(
         // Capture the requested model, including when this work resumes after process death.
         val requestedId = inputData.getString("model_id")
         val spec = if (requestedId == null) models.selectedModel() else ModelCatalog.find(requestedId)
-            ?: return Result.failure(workDataOf("error" to "Unknown requested model."))
+            ?: return Result.failure(workDataOf("error" to "Modèle demandé inconnu."))
         val voice = TtsModelStore(applicationContext)
         var downloaded = 0L
         var total = -1L
-        var stage = "Preparing local Jarvis…"
+        var stage = "Préparation de Jarvis en local…"
         var stallNote: String? = null
         val progressLock = Any()
         var lastProgressAt = 0L
@@ -50,11 +50,11 @@ class JarvisModelSetupWorker(
             lastNotificationAt = now
             val manager = applicationContext.getSystemService(NotificationManager::class.java)
             val base = if (total > 0L)
-                "Downloading ${spec.id} · " + downloadProgressLabel(downloaded, total, speedTracker.speedBytesPerSec)
+                "Téléchargement de ${spec.id} · " + downloadProgressLabel(downloaded, total, speedTracker.speedBytesPerSec)
             else stage
             val builder = Notification.Builder(applicationContext, CHANNEL_ID)
                 .setSmallIcon(android.R.drawable.stat_sys_download)
-                .setContentTitle("Jarvis model setup")
+                .setContentTitle("Installation du modèle Jarvis")
                 .setContentText(stallNote ?: base)
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
@@ -103,9 +103,9 @@ class JarvisModelSetupWorker(
                 }
             }
         ).getOrElse { error ->
-            return Result.failure(workDataOf("error" to (error.message ?: "AI model setup failed.")))
+            return Result.failure(workDataOf("error" to (error.message ?: "Échec de l’installation du modèle d’IA.")))
         }
-        check(gemma.isFile) { "AI model setup did not produce a model file." }
+        check(gemma.isFile) { "L’installation du modèle d’IA n’a généré aucun fichier de modèle." }
         // The user may have chosen an installed model while this file transferred.
         // Voice setup now belongs to that current session, not this old request.
         if (!inputData.getBoolean("prepare_voice", true) || spec.id != models.selectedModel().id) return Result.success()
@@ -113,10 +113,10 @@ class JarvisModelSetupWorker(
             val piper = voice.ensureReady(TtsEngine.PIPER_NORTHERN) { status ->
                 synchronized(progressLock) { stage = status; downloaded = 0L; total = -1L; publishProgress() }
             }
-            check(piper.isDirectory) { "Piper setup did not produce a model directory." }
+            check(piper.isDirectory) { "L’installation de Piper n’a généré aucun dossier de modèle." }
         } catch (error: Exception) {
             if (error is kotlinx.coroutines.CancellationException) throw error
-            return Result.failure(workDataOf("error" to (error.message ?: "Voice model setup failed.")))
+            return Result.failure(workDataOf("error" to (error.message ?: "Échec de l’installation du modèle vocal.")))
         }
         try {
             AsrEngine.selected(applicationContext).prepare(applicationContext) { status ->
@@ -124,7 +124,7 @@ class JarvisModelSetupWorker(
             }
         } catch (error: Exception) {
             if (error is kotlinx.coroutines.CancellationException) throw error
-            return Result.failure(workDataOf("error" to (error.message ?: "Speech recognition setup failed.")))
+            return Result.failure(workDataOf("error" to (error.message ?: "Échec de l’installation de la reconnaissance vocale.")))
         }
         try {
             SmartTurnSettings.store(applicationContext).ensureReady { status ->
@@ -132,7 +132,7 @@ class JarvisModelSetupWorker(
             }
         } catch (error: Exception) {
             if (error is kotlinx.coroutines.CancellationException) throw error
-            return Result.failure(workDataOf("error" to (error.message ?: "Smart Turn model setup failed.")))
+            return Result.failure(workDataOf("error" to (error.message ?: "Échec de l’installation du modèle Smart Turn.")))
         }
         return Result.success()
     }
@@ -142,14 +142,14 @@ class JarvisModelSetupWorker(
         manager.createNotificationChannel(
             NotificationChannel(
                 CHANNEL_ID,
-                "Jarvis model setup",
+                "Installation du modèle Jarvis",
                 NotificationManager.IMPORTANCE_LOW
             )
         )
         val notification = Notification.Builder(applicationContext, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.stat_sys_download)
-            .setContentTitle("Jarvis model setup")
-            .setContentText("Preparing local models…")
+            .setContentTitle("Installation du modèle Jarvis")
+            .setContentText("Préparation des modèles locaux…")
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .build()
