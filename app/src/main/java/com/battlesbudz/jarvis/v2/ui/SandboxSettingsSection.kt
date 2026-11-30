@@ -244,7 +244,7 @@ internal fun SandboxSettingsSection(enabled: Boolean) {
  * results are shown verbatim — the checks a human verifies on the phone
  * (echo, workspace persistence, exit codes, the timeout watchdog, the
  * inherited-fd hygiene from review M-4, multi-exec pipelines from review
- * M-6, and the network posture under the current toggle). Nothing here
+ * M-6, and the état du réseau under the current toggle). Nothing here
  * interprets beyond labeling: the output is the evidence.
  */
 private fun runSandboxProofs(runner: SandboxRunner): String {
@@ -260,11 +260,11 @@ private fun runSandboxProofs(runner: SandboxRunner): String {
     }
     return listOf(
         line("echo", "echo sandbox-ok"),
-        line("workspace write + read", "echo proof-line > /workspace/proof.txt && cat /workspace/proof.txt"),
-        line("exit code 3", "exit 3"),
-        line("timeout watchdog (2 s limit on a 30 s sleep)", "sleep 30", timeoutMs = 2_000),
-        line("open fds inside the guest (M-4: only the PTY/stdio set)", "ls /proc/self/fd"),
-        line("multi-exec pipeline (M-6)", "echo a b c | tr ' ' '\\n' | wc -l && ls /bin | wc -l"),
-        line("network posture", "ping -c 1 -W 2 1.1.1.1 2>&1 | head -2 || echo ping-failed")
+        line("écriture et lecture dans l’espace de travail", "echo proof-line > /workspace/proof.txt && cat /workspace/proof.txt"),
+        line("code de sortie 3", "exit 3"),
+        line("surveillance du délai (limite de 2 s pour une attente de 30 s)", "sleep 30", timeoutMs = 2_000),
+        line("descripteurs de fichiers ouverts dans l’environnement isolé (M-4 : uniquement PTY/entrée-sortie standard)", "ls /proc/self/fd"),
+        line("chaîne de commandes multiples (M-6)", "echo a b c | tr ' ' '\\n' | wc -l && ls /bin | wc -l"),
+        line("état du réseau", "ping -c 1 -W 2 1.1.1.1 2>&1 | head -2 || echo ping-failed")
     ).joinToString("\n")
 }
