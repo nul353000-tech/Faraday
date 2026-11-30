@@ -36,12 +36,12 @@ internal fun VoiceCallsScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("Voice Calls", style = MaterialTheme.typography.headlineMedium)
-            TextButton(onClick = onBack) { Text("Back") }
+            Text("Appels vocaux", style = MaterialTheme.typography.headlineMedium)
+            TextButton(onClick = onBack) { Text("Retour") }
         }
         if (calls.isEmpty()) {
             Text(
-                "Completed Voice Calls will appear here.",
+                "Les appels vocaux terminés apparaîtront ici.",
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         } else {
@@ -56,7 +56,7 @@ internal fun VoiceCallsScreen(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Column(Modifier.weight(1f)) {
-                                Text(call.title ?: "Untitled Voice Call")
+                                Text(call.title ?: "Appel vocal sans titre")
                                 Text(
                                     DateFormat.getDateTimeInstance(
                                         DateFormat.MEDIUM,
@@ -66,8 +66,8 @@ internal fun VoiceCallsScreen(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
-                            TextButton(onClick = { onSelect(call) }) { Text("Open") }
-                            TextButton(onClick = { onDelete(call.id) }) { Text("Delete") }
+                            TextButton(onClick = { onSelect(call) }) { Text("Ouvrir") }
+                            TextButton(onClick = { onDelete(call.id) }) { Text("Supprimer") }
                         }
                     }
                 }
