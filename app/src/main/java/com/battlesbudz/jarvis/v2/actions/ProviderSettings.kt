@@ -31,7 +31,7 @@ object ProviderSettings {
                 id = "appfunctions-platform",
                 displayName = "AppFunctions",
                 kind = "AppFunctions",
-                state = if (platform.providersFound > 0) "disponible" else "indisponible",
+                state = if (platform.providersFound > 0) "available" else "unavailable",
                 explanation =  "${platform.note} (Découverte via l’accès $accessLabel.) " +
                     "Les outils de ce fournisseur resteront masqués au modèle jusqu’à une prochaine étape.")
         }
@@ -41,7 +41,7 @@ object ProviderSettings {
                 id = "provider:${provider.id}",
                 displayName = provider.id,
                 kind = "AppFunctions",
-                state = if (functions.isEmpty()) "indisponible" else "disponible",
+                state = if (functions.isEmpty()) "unavailable" else "available",
                 explanation = if (functions.isEmpty())
                     "Aucune fonction détectée pour ce fournisseur."
                 else
@@ -53,9 +53,9 @@ object ProviderSettings {
                 id = "mcp",
                 displayName = "Serveurs MCP",
                 kind = "MCP",
-                state = "non configuré",
-                explanation = "No MCP servers connected. Add a server URL below to connect; " +
-                    "only free tools turn on by default, and a price that is unknown is never called free.")
+                state = "not configured",
+                explanation = "Aucun serveur MCP n’est connecté. Ajoutez une adresse de serveur ci-dessous pour vous connecter ; " +
+                    "seuls les outils gratuits sont activés par défaut, et un tarif inconnu n’est jamais considéré comme gratuit.")
         }
         for (server in servers) {
             rows += ProviderSettingsRow(
