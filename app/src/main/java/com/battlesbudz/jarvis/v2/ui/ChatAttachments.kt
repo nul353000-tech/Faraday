@@ -35,7 +35,7 @@ internal fun ChatAttachmentPicker(model: LocalModelSpec, enabled: Boolean,
                     onPrepared(requireNotNull(prepared))
                     accepted = true
                 } catch (cancelled: CancellationException) { throw cancelled }
-                catch (error: Exception) { onError(error.message ?: "Could not attach this file.") }
+                catch (error: Exception) { onError(error.message ?: "Impossible de joindre ce fichier.") }
                 finally {
                     if (!accepted) prepared?.let { ChatMediaStore.discard(context, it) }
                     onBusy(false)
@@ -45,7 +45,7 @@ internal fun ChatAttachmentPicker(model: LocalModelSpec, enabled: Boolean,
     }
     if (model.supportsVision) IconButton(enabled = enabled, onClick = {
             kind = AttachmentKind.IMAGE; picker.launch(arrayOf("image/*"))
-        }) { ComposerIcon(com.battlesbudz.jarvis.v2.R.drawable.ic_composer_attach, "Attach image") }
+        }) { ComposerIcon(com.battlesbudz.jarvis.v2.R.drawable.ic_composer_attach, "Joindre une image") }
 }
 
 @Composable
@@ -92,16 +92,16 @@ private fun VoiceMessagePlayback(attachment: ChatAttachment, enabled: Boolean) {
                         .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH).build())
                     next.setDataSource(context, android.net.Uri.parse(attachment.uri))
                     next.setOnCompletionListener { stop() }
-                    next.setOnErrorListener { _, _, _ -> failure = "Recording unavailable"; stop(); true }
+                    next.setOnErrorListener { _, _, _ -> failure = "Enregistrement indisponible"; stop(); true }
                     next.setOnPreparedListener { if (player === it) it.start() }
                     playing = true
                     next.prepareAsync()
-                } catch (_: Exception) { failure = "Recording unavailable"; stop() }
+                } catch (_: Exception) { failure = "Enregistrement indisponible"; stop() }
             }
         }) {
             ComposerIcon(if (playing) com.battlesbudz.jarvis.v2.R.drawable.ic_composer_stop
                 else com.battlesbudz.jarvis.v2.R.drawable.ic_composer_play,
-                if (playing) "Stop playback" else "Play voice message")
+                if (playing) "Arrêter la lecture" else "Lire le message vocal")
         }
         Text(failure ?: "Message vocal", style = MaterialTheme.typography.labelMedium)
     }
