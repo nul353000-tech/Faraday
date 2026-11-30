@@ -60,7 +60,7 @@ internal fun SandboxSettingsSection(enabled: Boolean) {
             style = MaterialTheme.typography.bodySmall
         )
         Text(
-            "Status: ${when (state) {
+            "État : ${when (state) {
                 SandboxManager.InstallState.NOT_INSTALLED -> "non installé"
                 SandboxManager.InstallState.INSTALLING -> "installation…"
                 SandboxManager.InstallState.READY -> "installé et prêt"
