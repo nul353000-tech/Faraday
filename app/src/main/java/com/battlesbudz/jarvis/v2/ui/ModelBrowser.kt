@@ -121,7 +121,7 @@ internal fun ModelBrowser(
                                     Text(specs.flatMap { ModelGuide.purpose(it).tags }.distinct().take(5).joinToString(" · "),
                                         color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall)
                                     Text("${specs.size} models · " + specs.mapNotNull { it.downloadBytes }.let { sizes ->
-                                        if (sizes.isEmpty()) "Taille inconnue" else "${ModelGuidance.gb(sizes.min())} – ${ModelGuidance.gb(sizes.max())} downloads"
+                                        if (sizes.isEmpty()) "Taille inconnue" else "${ModelGuidance.gb(sizes.min())} – ${ModelGuidance.gb(sizes.max())} de téléchargement"
                                     }, style = MaterialTheme.typography.bodySmall)
                                 }
                             }
@@ -312,7 +312,7 @@ internal fun ModelDetails(
                     ToolReliabilityFixtures.SUITE_VERSION
                 )
                 if (reliability != null) {
-                    Text("Tool-call fixture agreement: ${reliability.percent}% (${reliability.passed}/${reliability.total})",
+                    Text("Concordance du jeu de tests d’appels d’outils : ${reliability.percent}% (${reliability.passed}/${reliability.total})",
                         style = MaterialTheme.typography.bodyMedium)
                     Text("Concordance exacte avec le jeu de tests et le schéma des outils. Cela ne garantit pas " +
                         "la réussite d’une action demandée sur le téléphone.",
