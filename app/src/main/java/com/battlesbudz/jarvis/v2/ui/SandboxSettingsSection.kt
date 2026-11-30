@@ -53,24 +53,24 @@ internal fun SandboxSettingsSection(enabled: Boolean) {
     val storageMb = remember(refresh) { manager.store.storageBytes() / (1024.0 * 1024.0) }
 
     Column {
-        Text("Linux sandbox", style = MaterialTheme.typography.titleMedium)
+        Text("Environnement Linux isolé", style = MaterialTheme.typography.titleMedium)
         Text(
-            "An Alpine Linux environment that runs on this phone (chroot-ng engine). " +
-                "Commands run locally; files you keep live in the workspace and survive a reset.",
+            "Un environnement Alpine Linux exécuté sur ce téléphone (moteur chroot-ng). " +
+                "Les commandes sont exécutées localement ; les fichiers conservés dans l’espace de travail survivent à une réinitialisation.",
             style = MaterialTheme.typography.bodySmall
         )
         Text(
             "Status: ${when (state) {
-                SandboxManager.InstallState.NOT_INSTALLED -> "not installed"
-                SandboxManager.InstallState.INSTALLING -> "installing…"
-                SandboxManager.InstallState.READY -> "installed and ready"
-                SandboxManager.InstallState.BUSY -> "session running"
-                SandboxManager.InstallState.FAILED -> "failed: ${manager.lastInstallError ?: "unknown error"}"
+                SandboxManager.InstallState.NOT_INSTALLED -> "non installé"
+                SandboxManager.InstallState.INSTALLING -> "installation…"
+                SandboxManager.InstallState.READY -> "installé et prêt"
+                SandboxManager.InstallState.BUSY -> "session en cours"
+                SandboxManager.InstallState.FAILED -> "échec : ${manager.lastInstallError ?: "erreur inconnue"}"
             }}",
             modifier = Modifier.testTag("sandbox_status")
         )
-        Text("Storage: ${"%.1f".format(storageMb)} MB")
-        Text("Networking: ${if (networkOn) "on" else "off"}")
+        Text("Stockage : ${"%.1f".format(storageMb)} Mo")
+        Text("Réseau : ${if (networkOn) "activé" else "désactivé"}")
         if (state == SandboxManager.InstallState.NOT_INSTALLED ||
             state == SandboxManager.InstallState.FAILED
         ) {
@@ -79,15 +79,15 @@ internal fun SandboxSettingsSection(enabled: Boolean) {
                 modifier = Modifier.testTag("sandbox_install"),
                 onClick = {
                     busy = true
-                    message = "Installing the sandbox…"
+                    message = "Installation de l’environnement isolé…"
                     scope.launch(Dispatchers.IO) {
                         manager.ensureInstalled()
                         busy = false
                         refresh++
                         message = if (manager.installState == SandboxManager.InstallState.READY) {
-                            "Sandbox installed."
+                            "Environnement isolé installé."
                         } else {
-                            "Install failed: ${manager.lastInstallError ?: "unknown error"}"
+                            "Échec de l’installation : ${manager.lastInstallError ?: "erreur inconnue"}"
                         }
                     }
                 }
@@ -105,21 +105,21 @@ internal fun SandboxSettingsSection(enabled: Boolean) {
                 }
                 refresh++
                 message = if (next) {
-                    "Networking on: new sandbox sessions can reach the network."
+                    "Réseau activé : les nouvelles sessions isolées peuvent accéder au réseau."
                 } else {
-                    "Networking off: new sandbox sessions are blocked from the network at the engine."
+                    "Réseau désactivé : le moteur bloque l’accès réseau des nouvelles sessions isolées."
                 }
             }
-        ) { Text(if (networkOn) "Turn networking off" else "Turn networking on") }
+        ) { Text(if (networkOn) "Désactiver le réseau" else "Activer le réseau") }
         if (!confirmReset) {
             TextButton(
                 enabled = enabled && !busy,
                 modifier = Modifier.testTag("sandbox_reset"),
                 onClick = { confirmReset = true }
-            ) { Text("Reset sandbox") }
+            ) { Text("Réinitialiser l’environnement") }
         } else {
             Text(
-                "Reset replaces the Linux system with a fresh one right away. Your workspace files are kept.",
+                "La réinitialisation remplace immédiatement le système Linux par une nouvelle installation. Les fichiers de votre espace de travail sont conservés.",
                 style = MaterialTheme.typography.bodySmall
             )
             TextButton(
@@ -135,14 +135,14 @@ internal fun SandboxSettingsSection(enabled: Boolean) {
                         message = if (manager.installState == SandboxManager.InstallState.READY ||
                             manager.installState == SandboxManager.InstallState.BUSY
                         ) {
-                            "Sandbox reset: fresh system installed. The workspace was kept."
+                            "Environnement réinitialisé : nouveau système installé. L’espace de travail a été conservé."
                         } else {
-                            "Sandbox reset, but the fresh install failed: " +
+                            "Environnement réinitialisé, mais la nouvelle installation a échoué : " +
                                 (manager.lastInstallError ?: "unknown error")
                         }
                     }
                 }
-            ) { Text("Reset — keep workspace") }
+            ) { Text("Réinitialiser — conserver l’espace de travail") }
             TextButton(
                 enabled = enabled && !busy,
                 onClick = { confirmReset = false }
@@ -153,11 +153,11 @@ internal fun SandboxSettingsSection(enabled: Boolean) {
                 enabled = enabled && !busy,
                 modifier = Modifier.testTag("sandbox_clear_workspace"),
                 onClick = { confirmClear = true }
-            ) { Text("Clear workspace") }
+            ) { Text("Vider l’espace de travail") }
         } else {
             Text(
-                "Clear workspace deletes every file in the workspace, including all code " +
-                    "projects and their saved versions. The Linux system is kept.",
+                "Vider l’espace de travail supprime tous les fichiers qu’il contient, y compris tous les projets de code " +
+                    "et leurs versions enregistrées. Le système Linux est conservé.",
                 style = MaterialTheme.typography.bodySmall
             )
             TextButton(
@@ -170,10 +170,10 @@ internal fun SandboxSettingsSection(enabled: Boolean) {
                         manager.clearWorkspace()
                         busy = false
                         refresh++
-                        message = "Workspace cleared."
+                        message = "Espace de travail vidé."
                     }
                 }
-            ) { Text("Clear — delete workspace files") }
+            ) { Text("Vider — supprimer les fichiers de l’espace de travail") }
             TextButton(
                 enabled = enabled && !busy,
                 onClick = { confirmClear = false }
@@ -188,7 +188,7 @@ internal fun SandboxSettingsSection(enabled: Boolean) {
                 value = commandText,
                 onValueChange = { commandText = it },
                 enabled = enabled && !busy && !proofRunning,
-                label = { Text("Command to run in the sandbox") },
+                label = { Text("Commande à exécuter dans l’environnement isolé") },
                 modifier = Modifier.testTag("sandbox_command_field").fillMaxWidth()
             )
             TextButton(
@@ -197,37 +197,37 @@ internal fun SandboxSettingsSection(enabled: Boolean) {
                 onClick = {
                     val script = commandText
                     proofRunning = true
-                    proofResults = "Running…"
+                    proofResults = "Exécution…"
                     scope.launch(Dispatchers.IO) {
                         val r = runner.runShellCommand(script)
                         proofResults = buildString {
                             appendLine("— $script")
                             appendLine(when {
-                                r.error != null -> "start failed: ${r.error}"
-                                r.timedOut -> "TIMED OUT after ${r.durationMs} ms (watchdog)"
-                                else -> "exit ${r.exitCode} in ${r.durationMs} ms"
+                                r.error != null -> "échec du démarrage : ${r.error}"
+                                r.timedOut -> "DÉLAI DÉPASSÉ après ${r.durationMs} ms (surveillance)"
+                                else -> "code de sortie ${r.exitCode} en ${r.durationMs} ms"
                             })
-                            append(r.output.trim().ifEmpty { "(no output)" })
+                            append(r.output.trim().ifEmpty { "(aucune sortie)" })
                             if (r.truncated) append("\n(output truncated)")
                         }
                         proofRunning = false
                         refresh++
                     }
                 }
-            ) { Text("Run command") }
+            ) { Text("Exécuter la commande") }
             TextButton(
                 enabled = enabled && !busy && !proofRunning,
                 modifier = Modifier.testTag("sandbox_proof_run"),
                 onClick = {
                     proofRunning = true
-                    proofResults = "Running proof checks…"
+                    proofResults = "Vérification des tests…"
                     scope.launch(Dispatchers.IO) {
                         proofResults = runSandboxProofs(runner)
                         proofRunning = false
                         refresh++
                     }
                 }
-            ) { Text(if (proofRunning) "Running proof checks…" else "Run proof checks") }
+            ) { Text(if (proofRunning) "Vérification des tests…" else "Lancer les tests de validation") }
             if (proofResults.isNotBlank()) {
                 Text(
                     proofResults,
@@ -251,11 +251,11 @@ private fun runSandboxProofs(runner: SandboxRunner): String {
     fun line(label: String, script: String, timeoutMs: Long = SandboxRunner.DEFAULT_TIMEOUT_MS): String {
         val r = runner.runShellCommand(script, timeoutMs)
         val outcome = when {
-            r.error != null -> "start failed: ${r.error}"
-            r.timedOut -> "TIMED OUT after ${r.durationMs} ms (watchdog)"
-            else -> "exit ${r.exitCode} in ${r.durationMs} ms"
+            r.error != null -> "échec du démarrage : ${r.error}"
+            r.timedOut -> "DÉLAI DÉPASSÉ après ${r.durationMs} ms (surveillance)"
+            else -> "code de sortie ${r.exitCode} en ${r.durationMs} ms"
         }
-        val body = r.output.trim().ifEmpty { "(no output)" }
+        val body = r.output.trim().ifEmpty { "(aucune sortie)" }
         return "— $label: $outcome\n$body"
     }
     return listOf(
