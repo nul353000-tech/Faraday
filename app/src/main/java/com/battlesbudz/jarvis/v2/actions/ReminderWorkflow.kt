@@ -65,6 +65,11 @@ private fun parseReminderTimeAtEnd(body: String, nowMs: Long): ParsedTime? {
         return ParsedTime(nowMs + durationMs, match.range.first)
     }
     AT_TIME_FR.find(body)?.let { match ->
+        // Do not mistake a trailing quantity ("buy 2 apples") for a clock time.
+        val hasFrenchTimeMarker = match.groupValues[1].isNotEmpty() ||
+            match.value.contains("à", ignoreCase = true) ||
+            match.value.contains("h", ignoreCase = true) || ":" in match.value
+        if (!hasFrenchTimeMarker) return null
         val atMs = resolveClockTime(match.groupValues[1], match.groupValues[2], match.groupValues[3], "", nowMs)
             ?: return null
         return ParsedTime(atMs, match.range.first)
