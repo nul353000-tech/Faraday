@@ -60,8 +60,8 @@ internal fun ChatAttachmentPreview(attachment: ChatAttachment, playbackEnabled: 
     }
     if (attachment.kind == AttachmentKind.AUDIO) VoiceMessagePlayback(attachment, playbackEnabled)
     else thumbnail?.let {
-        Image(it.asImageBitmap(), contentDescription = "Attached image", modifier = Modifier.fillMaxWidth().height(120.dp))
-    } ?: Text("Image unavailable", style = MaterialTheme.typography.labelMedium)
+        Image(it.asImageBitmap(), contentDescription = "Image jointe", modifier = Modifier.fillMaxWidth().height(120.dp))
+    } ?: Text("Image indisponible", style = MaterialTheme.typography.labelMedium)
 }
 
 @Composable
@@ -103,6 +103,6 @@ private fun VoiceMessagePlayback(attachment: ChatAttachment, enabled: Boolean) {
                 else com.battlesbudz.jarvis.v2.R.drawable.ic_composer_play,
                 if (playing) "Stop playback" else "Play voice message")
         }
-        Text(failure ?: "Voice message", style = MaterialTheme.typography.labelMedium)
+        Text(failure ?: "Message vocal", style = MaterialTheme.typography.labelMedium)
     }
 }
