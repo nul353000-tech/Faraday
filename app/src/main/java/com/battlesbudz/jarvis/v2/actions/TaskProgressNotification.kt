@@ -51,8 +51,8 @@ object TaskProgressNotification {
         val manager = manager(context) ?: return
         if (manager.getNotificationChannel(CHANNEL_ID) == null) {
             manager.createNotificationChannel(NotificationChannel(
-                CHANNEL_ID, "Task progress", NotificationManager.IMPORTANCE_LOW).apply {
-                description = "Progress for Jarvis phone tasks. Silent during Do Not Disturb."
+                CHANNEL_ID, "Progression des tâches", NotificationManager.IMPORTANCE_LOW).apply {
+                description = "Progression des tâches de Jarvis sur le téléphone. Notification silencieuse lorsque le mode Ne pas déranger est activé."
             })
         }
     }
