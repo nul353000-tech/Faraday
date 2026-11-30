@@ -16,7 +16,7 @@ class VoiceCallService : Service() {
     private var monitor: MicrophoneInterruptionMonitor? = null
     private val runtime get() = com.battlesbudz.jarvis.v2.JarvisRuntime.get(applicationContext)
     private var wakeLock: PowerManager.WakeLock? = null
-    private var status = "Preparing Jarvis session — microphone not yet armed"
+    private var status = "Préparation de la session Jarvis — microphone pas encore activé"
 
     override fun onCreate() {
         super.onCreate()
@@ -24,7 +24,7 @@ class VoiceCallService : Service() {
         stopRequested.value = false
         val manager = getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(NotificationChannel(
-            CHANNEL, "Voice Calls", NotificationManager.IMPORTANCE_LOW
+            CHANNEL, "Appels vocaux", NotificationManager.IMPORTANCE_LOW
         ))
         startForeground(481, notification(),
             ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE or ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
@@ -49,12 +49,12 @@ class VoiceCallService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(android.R.drawable.ic_btn_speak_now)
-            .setContentTitle("Jarvis session")
+            .setContentTitle("Session Jarvis")
             .setContentText(status)
             .setContentIntent(open)
             .addAction(Notification.Action.Builder(null,
-                if (VoiceSessionUi.paused.value) "Resume mic" else "Pause mic", pause).build())
-            .addAction(Notification.Action.Builder(null, "Stop session", stop).build())
+                if (VoiceSessionUi.paused.value) "Réactiver le micro" else "Mettre le micro en pause", pause).build())
+            .addAction(Notification.Action.Builder(null, "Arrêter la session", stop).build())
             .setCategory(Notification.CATEGORY_SERVICE).setOngoing(true).setOnlyAlertOnce(true).build()
     }
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
