@@ -15,7 +15,7 @@ interface ReminderScheduling {
  * Real schedule creation through the M2 workflow engine: the reminder becomes
  * a versioned definition with a `post_notification` step and a Reminder
  * trigger, saved as a draft and immediately enabled (the user's explicit
- * "remind me" is the enable authority for a one-shot reminder, not a
+ * "rappelle-moi" is the enable authority for a one-shot reminder, not a
  * reusable routine). The first scheduled occurrence gets an Android alarm
  * via [alarmScheduler].
  *
@@ -23,7 +23,7 @@ interface ReminderScheduling {
  * message describes exactly what happened. Success is reported only when
  * the ledger write and the occurrence both exist; every failure says plainly
  * that nothing was set. The deterministic turn path finishes with the
- * outcome message, so the assistant can never claim "reminder set" on a
+ * outcome message, so the assistant can never claim "rappel programmé" on a
  * failed write.
  */
 class ReminderCoordinator(
@@ -36,30 +36,30 @@ class ReminderCoordinator(
         val at = now()
         val clean = message.trim()
         if (clean.isEmpty() || clean.length > MAX_REMINDER_MESSAGE) {
-            return ExecutionResult(false, "I couldn't set that reminder: the message was empty or too long.")
+            return ExecutionResult(false, "Je n’ai pas pu programmer ce rappel : le message est vide ou trop long.")
         }
         if (atMs <= at) {
-            return ExecutionResult(false, "That time has already passed, so I didn't set a reminder.")
+            return ExecutionResult(false, "Cette heure est déjà passée ; je n’ai donc pas programmé le rappel.")
         }
         val definition = try {
             buildReminderWorkflow(clean, atMs, at)
         } catch (e: IllegalArgumentException) {
-            return ExecutionResult(false, "I couldn't set that reminder: ${e.message}")
+            return ExecutionResult(false, "Je n’ai pas pu programmer ce rappel : ${e.message}")
         }
         return try {
             val saved = ledger.saveDraft(definition)
             val occurrence = ledger.enable(saved.id).firstOrNull()
-                ?: return ExecutionResult(false, "I couldn't schedule that reminder, so nothing was set.")
+                ?: return ExecutionResult(false, "Je n’ai pas pu programmer ce rappel ; aucun rappel n’a été créé.")
             val scheduled = try {
                 alarmScheduler(occurrence)
             } catch (e: Exception) {
                 return ExecutionResult(false,
-                    "I saved the reminder but couldn't arm its alarm, so it may not fire: ${e.message}")
+                    "J’ai enregistré le rappel, mais je n’ai pas pu activer son alarme ; il risque donc de ne pas se déclencher : ${e.message}")
             }
             val note = scheduled.honestNote?.let { " $it" }.orEmpty()
-            ExecutionResult(true, "Reminder set for ${formatReminderTime(atMs, at)}: $clean.$note")
+            ExecutionResult(true, "Rappel programmé pour le ${formatReminderTime(atMs, at)} : $clean.$note")
         } catch (_: ToolTaskStorageException) {
-            ExecutionResult(false, "I couldn't save that reminder, so nothing was scheduled.")
+            ExecutionResult(false, "Je n’ai pas pu enregistrer ce rappel ; rien n’a été programmé.")
         }
     }
 
@@ -72,7 +72,7 @@ class ReminderCoordinator(
                 .sortedBy { it.scheduledForMs }
             ExecutionResult(true, renderSchedule(upcoming, definitions, now()))
         } catch (_: ToolTaskStorageException) {
-            ExecutionResult(false, "I couldn't read the schedule right now.")
+            ExecutionResult(false, "Je n’ai pas pu consulter le planning pour le moment.")
         }
     }
 }
