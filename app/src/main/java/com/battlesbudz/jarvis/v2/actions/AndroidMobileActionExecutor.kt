@@ -102,7 +102,7 @@ class AndroidMobileActionExecutor(
             is AppResolution.Ambiguous ->
                 ExecutionResult(
                     false,
-                    "I found multiple apps matching ${resolution.requestedName}: " +
+                    "Plusieurs applications correspondent à ${resolution.requestedName} : " +
                         resolution.matches.joinToString { it.label } +
                         ". Veuillez préciser laquelle vous souhaitez ouvrir."
                 )
@@ -160,7 +160,7 @@ class AndroidMobileActionExecutor(
         }
         is MobileAction.OpenSettings -> dispatchViewIntent(
             Intent(action.screen.intentAction),
-            label = "${action.screen.label} settings"
+            label = "Paramètres : ${action.screen.label}"
         )
         is MobileAction.Navigate -> dispatchViewIntent(
             Intent(
@@ -182,7 +182,7 @@ class AndroidMobileActionExecutor(
                     "Choisissez un bouton dans le dernier résultat de screen_observe." else null
             },
             perform = { bridge, node -> bridge.tap(node) },
-            successText = { node -> "Tapped \"${node.label}\"." }
+            successText = { node -> "Élément « ${node.label} » activé." }
         )
         is MobileAction.ScreenScroll -> dispatchScreenMutation(
             verb = "scroll ${action.direction.key}",
@@ -200,8 +200,8 @@ class AndroidMobileActionExecutor(
             targetId = action.targetId,
             token = action.token,
             requireNode = { node ->
-                if (!node.editable) "Cible ${node.id} (\"${node.label}\") is not an editable field. " +
-                    "Pick a field from the latest screen_observe result." else null
+                if (!node.editable) "La cible ${node.id} (\"${node.label}\") n’est pas un champ modifiable. " +
+                    "Choisissez un champ dans le dernier résultat de screen_observe." else null
             },
             perform = { bridge, node -> bridge.type(node, action.text) },
             successText = { node -> "Texte saisi dans \"${node.label}\"." }
@@ -407,13 +407,20 @@ class AndroidMobileActionExecutor(
         perform: (ScreenBridge, ScreenNode) -> Boolean,
         successText: (ScreenNode) -> String
     ): ExecutionResult {
+        val verbLabel = when (verb) {
+            "tap" -> "appuyer sur un élément"
+            "scroll up" -> "faire défiler vers le haut"
+            "scroll down" -> "faire défiler vers le bas"
+            "type into" -> "saisir du texte"
+            else -> verb
+        }
         when (screenSession.dispatchGate()) {
             DispatchGate.Stopped ->
                 return ExecutionResult(false, "La tâche de contrôle de l’écran a été arrêtée.")
             DispatchGate.NeedsAdmission ->
                 return ExecutionResult(
                     false,
-                    "Le contrôle de l’écran nécessite votre approbation avant que je puisse effectuer cette action : $verb. " +
+                    "Le contrôle de l’écran nécessite votre approbation avant que je puisse effectuer cette action : $verbLabel. " +
                         "Approuvez d’abord la tâche."
                 )
             DispatchGate.Paused ->
@@ -456,7 +463,7 @@ class AndroidMobileActionExecutor(
         } catch (_: SecurityException) {
             return ExecutionResult(
                 ExecutionResult.Outcome.DENIED_PERMISSION,
-                "Android a refusé l’action sur l’écran : $verb."
+                "Android a refusé l’action sur l’écran : $verbLabel."
             )
         }
         // performAction returns whether Android performed the action, so the
@@ -464,7 +471,7 @@ class AndroidMobileActionExecutor(
         return if (completed) ExecutionResult(true, successText(node))
         else ExecutionResult(
             false,
-            "Je n’ai pas pu effectuer l’action $verb sur « ${node.label} » — l’écran a peut-être changé. " +
+            "Je n’ai pas pu $verbLabel sur « ${node.label} » — l’écran a peut-être changé. " +
                 "Appelez à nouveau screen_observe pour obtenir les nouvelles cibles."
         )
     }
