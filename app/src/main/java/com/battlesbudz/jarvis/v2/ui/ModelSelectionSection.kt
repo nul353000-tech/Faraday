@@ -55,7 +55,7 @@ internal fun ModelSelectionSection(
         var reliabilityProgress by remember { mutableStateOf<String?>(null) }
         var reliabilityRevision by remember { mutableStateOf(0) }
         // reliabilityRevision is read to refresh scores after a run completes.
-        val toolCapableInstalled = rememberToolCapableInstalled(state, storageRevision, reliabilityRevision)
+        val toolCapableInstallé = rememberToolCapableInstallé(state, storageRevision, reliabilityRevision)
         val canBrowse = !state.modelImportRunning
         val canManage = enabled && !state.smokeTestRunning && !state.modelImportRunning
         val storedBytes = remember(state.selectedModel, storageRevision, state.modelImportRunning, state.modelDownloadRunning) {
@@ -74,7 +74,7 @@ internal fun ModelSelectionSection(
         ModelCompatibilityLabel(state.selectedModel)
         if (expanded && canBrowse) ModelBrowser(
             phone = phone, selectedId = state.selectedModel.id,
-            isInstalled = { state.store.hasModel(it) },
+            isInstallé = { state.store.hasModel(it) },
             benchmarkStore = benchmarkStore,
             selectionEnabled = canManage,
             downloadingId = state.downloadingModelId,
@@ -88,7 +88,7 @@ internal fun ModelSelectionSection(
             reliabilityStore = reliabilityStore,
             reliabilityFingerprint = { state.store.modelFingerprint(it) }
         )
-        Text(if (state.store.hasModel(state.selectedModel)) "Installed" else "Not installed")
+        Text(if (state.store.hasModel(state.selectedModel)) "Installé" else "Non installé")
         if (state.downloadingModelId != null) {
             Text("Téléchargement de ${state.downloadingModelId}", style = MaterialTheme.typography.bodySmall)
             Text(state.downloadNotice, style = MaterialTheme.typography.bodySmall, maxLines = 2)
@@ -107,7 +107,7 @@ internal fun ModelSelectionSection(
                     discardTarget = ModelCatalog.resolve(state.downloadingModelId)
                 }, modifier = Modifier.testTag("model_cancel_download")) { Text("Annuler le téléchargement") }
             }
-            Text("Mettre en pause keeps the progress saved on this phone. Annuler removes it.",
+            Text("Mettre en pause conserve la progression sur ce téléphone. Annuler la supprime.",
                 style = MaterialTheme.typography.bodySmall)
         } else {
             if (state.downloadNotice.isNotBlank()) Text(state.downloadNotice, style = MaterialTheme.typography.bodySmall)
@@ -175,7 +175,7 @@ internal fun ModelSelectionSection(
                 style = MaterialTheme.typography.bodySmall)
             androidx.compose.material3.TextButton(onClick = {
                 state.selectedModel.downloadUrl?.substringBefore("/resolve/")?.let { url ->
-                    runCatching { uriHandler.openUri(url) }.onFailure { state.selectionError = "Could not open the publisher page." }
+                    runCatching { uriHandler.openUri(url) }.onFailure { state.selectionError = "Impossible d’ouvrir la page de l’éditeur." }
                 }
             }) { Text("Ouvrir la page de l’éditeur") }
         }
@@ -204,51 +204,51 @@ internal fun ModelSelectionSection(
         // verified, gate released afterwards.
         if (!simplified) {
         OutlinedButton(
-            enabled = canManage && !state.modelDownloadRunning && !reliabilityRunning && toolCapableInstalled.isNotEmpty(),
+            enabled = canManage && !state.modelDownloadRunning && !reliabilityRunning && toolCapableInstallé.isNotEmpty(),
             onClick = {
                 reliabilityRunning = true
-                reliabilityProgress = "Starting reliability check…"
+                reliabilityProgress = "Démarrage du contrôle de fiabilité…"
                 state.runReliabilityCheck(
-                    toolCapableInstalled,
+                    toolCapableInstallé,
                     reliabilityStore,
                     onProgress = { progress ->
                         withContext(Dispatchers.Main) {
                             reliabilityProgress =
-                                "Checking ${progress.modelId}… ${progress.finishedFixtures}/${progress.totalFixtures} prompts " +
-                                    "(model ${progress.finishedModels + 1} of ${progress.totalModels})"
+                                "Vérification de ${progress.modelId}… ${progress.finishedFixtures}/${progress.totalFixtures} requêtes " +
+                                    "(modèle ${progress.finishedModels + 1} sur ${progress.totalModels})"
                         }
                     },
                     onFinished = { result ->
                         result
                             .onSuccess { benchmarkResult ->
                                 reliabilityProgress = buildString {
-                                    append("Done: ")
+                                    append("Terminé : ")
                                     append(benchmarkResult.reports.entries.joinToString { (_, report) ->
                                         "${report.modelId} ${report.percent.roundToInt()}%"
                                     })
                                     if (benchmarkResult.skipped.isNotEmpty()) {
-                                        append(" · skipped (busy): ${benchmarkResult.skipped.joinToString()}")
+                                        append(" · ignorés (modèle occupé) : ${benchmarkResult.skipped.joinToString()}")
                                     }
                                 }
                                 reliabilityRevision++
                             }
                             .onFailure { error ->
                                 reliabilityProgress =
-                                    "Reliability check failed: ${(error.message ?: "unknown error").take(120)}"
+                                    "Échec du contrôle de fiabilité : ${(error.message ?: "unknown error").take(120)}"
                             }
                         reliabilityRunning = false
                     }
                 )
             },
             modifier = Modifier.fillMaxWidth().testTag("tool_reliability_run")
-        ) { Text(if (reliabilityRunning) "Running reliability check…" else "Run tool reliability check") }
+        ) { Text(if (reliabilityRunning) "Contrôle de fiabilité en cours…" else "Lancer le contrôle de fiabilité des outils") }
         reliabilityProgress?.let {
             Text(it, style = MaterialTheme.typography.bodySmall)
         }
         Text(
             "Exécute 32 requêtes pour chaque modèle installé compatible avec les outils et mesure la correspondance exacte avec le jeu de tests " +
-                "and tool schema — not proof that a requested phone action would succeed. " +
-                "Takes several minutes; keep the app open.",
+                "et au schéma des outils — cela ne prouve pas qu’une action demandée sur le téléphone réussirait. " +
+                "Cela prend plusieurs minutes ; gardez l’application ouverte.",
             style = MaterialTheme.typography.bodySmall
         )
         }
@@ -257,23 +257,23 @@ internal fun ModelSelectionSection(
 }
 
 /**
- * Installed tool-capable models: a pure function of current installation
+ * Installé tool-capable models: a pure function of current installation
  * state, so download/import completion events refresh the list.
  */
-internal fun toolCapableInstalledSpecs(
+internal fun toolCapableInstalléSpecs(
     specs: List<LocalModelSpec>,
-    isInstalled: (LocalModelSpec) -> Boolean
-): List<LocalModelSpec> = specs.filter { it.supportsTools && isInstalled(it) }
+    isInstallé: (LocalModelSpec) -> Boolean
+): List<LocalModelSpec> = specs.filter { it.supportsTools && isInstallé(it) }
 
 /**
- * Installed tool-capable models, recomputed whenever installation state may
+ * Installé tool-capable models, recomputed whenever installation state may
  * have changed. Download/import completion flips
  * [ModelSetupState.downloadingModelId] and [ModelSetupState.modelImportRunning],
  * so newly installed models appear in the check's target list without a
  * manual refresh — they can no longer be silently skipped.
  */
 @Composable
-internal fun rememberToolCapableInstalled(
+internal fun rememberToolCapableInstallé(
     state: ModelSetupState,
     storageRevision: Int,
     reliabilityRevision: Int
@@ -281,5 +281,5 @@ internal fun rememberToolCapableInstalled(
     state.selectedModel, storageRevision, reliabilityRevision,
     state.downloadingModelId, state.modelImportRunning
 ) {
-    toolCapableInstalledSpecs(ModelCatalog.all, state.store::hasModel)
+    toolCapableInstalléSpecs(ModelCatalog.all, state.store::hasModel)
 }
