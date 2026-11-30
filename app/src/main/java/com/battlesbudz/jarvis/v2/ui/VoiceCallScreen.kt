@@ -97,16 +97,16 @@ internal object VoiceCallOverlay {
                         TextButton(onClick = onEndCall,
                             modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp)
                                 .testTag("voice_call_end")
-                                .semantics { contentDescription = "End call" }) {
-                            Text("End call", color = MaterialTheme.colorScheme.error)
+                                .semantics { contentDescription = "Terminer l’appel" }) {
+                            Text("Terminer l’appel", color = MaterialTheme.colorScheme.error)
                         }
                         if (active) {
                             TextButton(onClick = onToggleMicrophone,
                                 modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp)
                                     .testTag("voice_call_pause").semantics {
-                                        contentDescription = if (microphonePaused) "Resume microphone" else "Pause microphone"
+                                        contentDescription = if (microphonePaused) "Réactiver le microphone" else "Mettre le microphone en pause"
                                     }) {
-                                Text(if (microphonePaused) "Resume microphone" else "Pause microphone",
+                                Text(if (microphonePaused) "Réactiver le microphone" else "Mettre le microphone en pause",
                                     style = MaterialTheme.typography.labelSmall)
                             }
                             // Step 5: the video toggle. Icon button, tinted
@@ -115,7 +115,7 @@ internal object VoiceCallOverlay {
                             IconButton(onClick = onToggleVideo,
                                 modifier = Modifier.defaultMinSize(minHeight = 48.dp)
                                     .testTag("voice_call_video").semantics {
-                                        contentDescription = if (videoEnabled) "Turn video off" else "Turn video on"
+                                        contentDescription = if (videoEnabled) "Désactiver la vidéo" else "Activer la vidéo"
                                     }) {
                                 Icon(painter = painterResource(com.battlesbudz.jarvis.v2.R.drawable.ic_call_video),
                                     contentDescription = null,
@@ -129,7 +129,7 @@ internal object VoiceCallOverlay {
                     if (stopReplyAvailable) TextButton(onClick = onStopReply,
                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
                         modifier = Modifier.defaultMinSize(minHeight = 48.dp).testTag("voice_call_stop_reply")) {
-                        Text("Stop reply", style = MaterialTheme.typography.labelSmall)
+                        Text("Arrêter la réponse", style = MaterialTheme.typography.labelSmall)
                     }
                 }
             }
@@ -237,7 +237,7 @@ internal fun VoiceCallScreen(
     var provisionalUser by remember { mutableStateOf("") }
     fun requestVoiceTurn(start: Boolean) {
         listening = false
-        status = "Preparing microphone…"
+        status = "Préparation du microphone…"
         turnInFlight = true
         onVoiceTurn(
             start,
@@ -361,17 +361,17 @@ internal fun VoiceCallScreen(
     }
     if (settingsOpen) androidx.compose.material3.AlertDialog(
         onDismissRequest = { onDismissSettings() },
-        title = { Text("Settings") },
-        confirmButton = { TextButton(onClick = { onDismissSettings() }) { Text("Done") } },
+        title = { Text("Paramètres") },
+        confirmButton = { TextButton(onClick = { onDismissSettings() }) { Text("Terminé") } },
         text = { Column(Modifier.verticalScroll(rememberScrollState())) {
-            Text("One model for chat and voice", style = MaterialTheme.typography.bodySmall)
+            Text("Un seul modèle pour le chat et la voix", style = MaterialTheme.typography.bodySmall)
             modelSelector(!chatSending && !runtimeArmed && !turnInFlight && !inputTesting)
             // M1d silent work (D21/T05): while the mode is active, tasks
             // continue and ordinary speech is ignored until "hey jarvis"
             // wakes back up. Settings only reports the live state; the
             // toggle itself was removed in the 2026-10-22 simplification.
             if (silentWorkActive) {
-                Text("Working silently · say \"hey jarvis\" to wake",
+                Text("Mode silencieux · dites « hey jarvis » pour réactiver Jarvis",
                     style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier.testTag("silent_work_status"))
             }
@@ -381,35 +381,35 @@ internal fun VoiceCallScreen(
             WorkflowSettingsSection(projection = workflowProjection, onSetEnabled = onWorkflowSetEnabled,
                 onConnectMcpServer = onConnectMcpServer)
         androidx.compose.material3.HorizontalDivider(Modifier.padding(vertical = 16.dp))
-        Text("Voice & microphone", style = MaterialTheme.typography.titleMedium)
-        Text("Voice: Piper Northern English", style = MaterialTheme.typography.bodyMedium)
+        Text("Voix et microphone", style = MaterialTheme.typography.titleMedium)
+        Text("Voix : Piper (anglais du Nord)", style = MaterialTheme.typography.bodyMedium)
         val assistantContext = androidx.compose.ui.platform.LocalContext.current
         VoiceInputSettings(enabled = !chatSending && !runtimeArmed && !turnInFlight && !inputTesting, onBusy = { inputTesting = it })
         VisionServerSettingsSection(enabled = !chatSending && !runtimeArmed && !turnInFlight && !inputTesting)
         androidx.compose.material3.HorizontalDivider(Modifier.padding(vertical = 16.dp))
         SandboxSettingsSection(enabled = !chatSending && !runtimeArmed && !turnInFlight && !inputTesting)
         androidx.compose.material3.HorizontalDivider(Modifier.padding(vertical = 16.dp))
-        Text("Code projects", style = MaterialTheme.typography.titleMedium)
+        Text("Projets de code", style = MaterialTheme.typography.titleMedium)
         Text(
-            "Build small web apps with the loaded model, preview them, and export them " +
-                "as installable APKs. Projects live in the sandbox workspace.",
+            "Créez de petites applications web avec le modèle chargé, prévisualisez-les et exportez-les " +
+                "sous forme d’APK installables. Les projets sont stockés dans l’espace de travail isolé.",
             style = MaterialTheme.typography.bodyMedium)
         Button(
             onClick = { onDismissSettings(); onOpenCodeProjects() },
             modifier = Modifier.testTag("voice_call_open_code"),
-        ) { Text("Open code projects") }
+        ) { Text("Ouvrir les projets de code") }
         var assistantSettingsMessage by remember { mutableStateOf(
             if (assistantContext.getSystemService(android.app.role.RoleManager::class.java)
-                .isRoleHeld(android.app.role.RoleManager.ROLE_ASSISTANT)) "Jarvis is your default assistant."
-            else "Choose Jarvis as your default assistant to enable hands-free app actions."
+                .isRoleHeld(android.app.role.RoleManager.ROLE_ASSISTANT)) "Jarvis est votre assistant par défaut."
+            else "Choisissez Jarvis comme assistant par défaut pour activer les actions mains libres dans les applications."
         ) }
         val assistantSettingsLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
             androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()
         ) {
             val roles = assistantContext.getSystemService(android.app.role.RoleManager::class.java)
             assistantSettingsMessage = if (roles.isRoleHeld(android.app.role.RoleManager.ROLE_ASSISTANT))
-                "Jarvis is your default assistant."
-            else "Select Jarvis under Digital assistant app in Android Settings."
+                "Jarvis est votre assistant par défaut."
+            else "Sélectionnez Jarvis dans la rubrique Application d’assistant numérique des paramètres Android."
         }
         TextButton(onClick = {
             val roles = assistantContext.getSystemService(android.app.role.RoleManager::class.java)
@@ -417,7 +417,7 @@ internal fun VoiceCallScreen(
                 !roles.isRoleHeld(android.app.role.RoleManager.ROLE_ASSISTANT)) {
                 try {
                     assistantSettingsLauncher.launch(roles.createRequestRoleIntent(android.app.role.RoleManager.ROLE_ASSISTANT))
-                    assistantSettingsMessage = "Choose Jarvis for reliable hands-free app launches."
+                    assistantSettingsMessage = "Choisissez Jarvis pour lancer les applications de manière fiable, mains libres."
                     return@TextButton
                 } catch (_: android.content.ActivityNotFoundException) {
                     // Continue to the manufacturer default-app settings.
@@ -440,31 +440,31 @@ internal fun VoiceCallScreen(
                 }
             }
             assistantSettingsMessage = if (opened)
-                "Choose Digital assistant app, then Jarvis."
-            else "Open Android Settings → Apps → Default apps → Digital assistant app → Jarvis."
-        }) { Text("Default assistant settings") }
+                "Choisissez Application d’assistant numérique, puis Jarvis."
+            else "Ouvrez Paramètres Android → Applications → Applications par défaut → Application d’assistant numérique → Jarvis."
+        }) { Text("Paramètres de l’assistant par défaut") }
         if (assistantSettingsMessage.isNotBlank()) {
             Text(assistantSettingsMessage, style = MaterialTheme.typography.bodySmall)
         }
-        Text("Automatic microphone handoff", style = MaterialTheme.typography.bodyMedium)
-        Text("Jarvis releases its microphone for other recordings, then resumes.",
+        Text("Relais automatique du microphone", style = MaterialTheme.typography.bodyMedium)
+        Text("Jarvis libère le microphone pour les autres enregistrements, puis le reprend automatiquement.",
             style = MaterialTheme.typography.bodySmall)
         val helperConnected by com.battlesbudz.jarvis.v2.voice.MicrophoneHandoff.keyboardHelperConnected.collectAsState()
-        Text(if (helperConnected) "Keyboard microphone-button handoff is enabled."
-            else "Enable keyboard handoff to give dictation priority when you tap its microphone.",
+        Text(if (helperConnected) "Le relais du bouton microphone du clavier est activé."
+            else "Activez le relais du clavier pour donner la priorité à la dictée lorsque vous appuyez sur son microphone.",
             style = MaterialTheme.typography.bodySmall)
-        Text("Checks only the tapped keyboard control’s label or ID. Ordinary typing and leaving a keyboard open do not pause Jarvis.",
+        Text("Seul le libellé ou l’identifiant du bouton du clavier sur lequel vous appuyez est vérifié. La saisie ordinaire et le fait de laisser le clavier ouvert ne mettent pas Jarvis en pause.",
             style = MaterialTheme.typography.bodySmall)
         var keyboardSetupError by remember { mutableStateOf("") }
         TextButton(onClick = {
             try { wakeContext.startActivity(android.content.Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
-            catch (_: Exception) { keyboardSetupError = "Open Android Settings → Accessibility → Installed apps → Jarvis keyboard microphone handoff." }
-        }) { Text(if (helperConnected) "Keyboard handoff settings" else "Enable keyboard microphone handoff") }
+            catch (_: Exception) { keyboardSetupError = "Ouvrez Paramètres Android → Accessibilité → Applications installées → Relais du microphone du clavier Jarvis." }
+        }) { Text(if (helperConnected) "Paramètres du relais du clavier" else "Activer le relais du microphone du clavier") }
         if (keyboardSetupError.isNotBlank()) Text(keyboardSetupError, style = MaterialTheme.typography.bodySmall)
         var diagnosticsOpen by remember { mutableStateOf(false) }
         var diagnosticsSaveMessage by remember { mutableStateOf("") }
         TextButton(onClick = { diagnosticsOpen = !diagnosticsOpen }) {
-            Text(if (diagnosticsOpen) "Hide development diagnostics" else "Development diagnostics")
+            Text(if (diagnosticsOpen) "Masquer les diagnostics de développement" else "Diagnostics de développement")
         }
         if (diagnosticsOpen) {
             CallEvidenceExport(actions = callEvidenceActions, enabled = !chatSending && !runtimeArmed && !turnInFlight)
@@ -472,14 +472,14 @@ internal fun VoiceCallScreen(
                 onClick = { onCopyDiagnostics(turns + if (provisionalUser.isNotBlank()) listOf(ChatEntry("You", provisionalUser)) else emptyList()) },
                 modifier = Modifier.padding(top = 4.dp)
             ) {
-                Text("Copy diagnostics")
+                Text("Copier les diagnostics")
             }
             TextButton(
                 onClick = onRunRouteBParitySpike,
                 enabled = !chatSending && !runtimeArmed && !turnInFlight,
                 modifier = Modifier.padding(top = 4.dp)
             ) {
-                Text("Run Route B prefill parity spike")
+                Text("Lancer le test de parité du préremplissage Route B")
             }
             val spikeReport = routeBSpikeReport?.collectAsState()?.value
             if (!spikeReport.isNullOrBlank()) {
@@ -489,7 +489,7 @@ internal fun VoiceCallScreen(
                 onClick = { onSaveDiagnostics { diagnosticsSaveMessage = it } },
                 modifier = Modifier.padding(top = 4.dp)
             ) {
-                Text("Save diagnostics")
+                Text("Enregistrer les diagnostics")
             }
             if (diagnosticsSaveMessage.isNotEmpty()) {
                 Text(diagnosticsSaveMessage,
