@@ -1,6 +1,7 @@
 name: Android APK
 
 on:
+  workflow_dispatch:
   pull_request:
   push:
     # Every successful opted-in build publishes test APKs after verification.
