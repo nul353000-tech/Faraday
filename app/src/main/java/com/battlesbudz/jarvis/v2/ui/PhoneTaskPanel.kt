@@ -72,7 +72,7 @@ internal fun ActionRequest.description() = when (name) {
     "browse_forward" -> "Avancer"
     "browse_fill" -> "Remplir le champ du formulaire"
     "browse_submit" -> "Envoyer le formulaire"
-    "browse_handoff" -> "Ouvrir la page in your browser"
+    "browse_handoff" -> "Ouvrir la page dans votre navigateur"
     "browse_login" -> "Remplir les identifiants avec votre gestionnaire de mots de passe"
     // Sandbox Phase 2: the approval card shows the exact command text —
     // Battles approves what he can read, never a paraphrase.
