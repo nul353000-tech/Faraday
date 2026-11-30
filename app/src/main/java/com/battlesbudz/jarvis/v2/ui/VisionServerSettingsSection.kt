@@ -41,7 +41,7 @@ internal fun VisionServerSettingsSection(enabled: Boolean) {
                 "dans Faraday. Démarrez le serveur dans cette application, puis collez ici son jeton X-Vision-Token.",
             style = MaterialTheme.typography.bodySmall
         )
-        Text("Vision source: ${if (useServer) "Serveur Phone Inference" else "Built-in (in-process)"}")
+        Text("Source de vision : ${if (useServer) "Serveur Phone Inference" else "Intégrée (sur l’appareil)"}")
         TextButton(
             enabled = enabled,
             modifier = Modifier.testTag("vision_server_toggle"),
@@ -50,9 +50,9 @@ internal fun VisionServerSettingsSection(enabled: Boolean) {
                 VisionServerSettings.setEnabled(context, next)
                 useServer = next
                 message = if (next) {
-                    "Phone Inference server will handle the next photo you send."
+                    "Le serveur Phone Inference traitera la prochaine photo que vous enverrez."
                 } else {
-                    "Built-in vision will handle the next photo you send."
+                    "La vision intégrée traitera la prochaine photo que vous enverrez."
                 }
             }
         ) { Text(if (useServer) "Utiliser la vision intégrée" else "Utiliser le serveur Phone Inference") }
@@ -105,7 +105,7 @@ internal fun VisionServerSettingsSection(enabled: Boolean) {
                             "Test de détection réussi (${snapshot.detections.size} détections, ${snapshot.totalMs.toLong()} ms). " +
                             "Jeton enregistré." +
                             if (useServer) " Les photos seront envoyées au serveur."
-                            else " Turn on \"Use Phone Inference server\" to send photos there."
+                            else " Activez « Utiliser le serveur Phone Inference » pour lui envoyer les photos."
                     } catch (error: Throwable) {
                         message = "Échec du test du serveur : ${error.message?.take(200) ?: "erreur inconnue"}"
                     } finally {
