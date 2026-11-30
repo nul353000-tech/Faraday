@@ -25,7 +25,7 @@ internal fun TurnLatencyFooter(latency: TurnLatency) {
                 (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager)
                     .setPrimaryClip(ClipData.newPlainText("Jarvis reply latency", latency.details() + "\n\n" + latency.json().toString(2)))
                 copied = true
-            }) { Text(if (copied) "Copied this reply" else "Copy this reply’s timings") }
+            }) { Text(if (copied) "Mesures de cette réponse copiées" else "Copier les mesures de cette réponse") }
         }
     }
 }
