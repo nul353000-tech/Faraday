@@ -364,11 +364,11 @@ private fun CodeLiveBuildView(progress: CodeRoundProgress?, elapsedSeconds: Int)
             .padding(12.dp).testTag("code_live_view")
     ) {
         val headline = buildString {
-            append(progress?.writingFilePath?.let { "Writing $it" } ?: "Working")
+            append(progress?.writingFilePath?.let { "Écriture de $it" } ?: "En cours")
             if (progress != null && progress.attempt > 0) {
-                append(" · attempt ${progress.attempt} of ${progress.maxAttempts}")
+                append(" · tentative ${progress.attempt} sur ${progress.maxAttempts}")
             }
-            append(" · ${progress?.streamedChars ?: 0} characters")
+            append(" · ${progress?.streamedChars ?: 0} caractères")
             append(" · ${elapsedSeconds}s")
         }
         Text(
@@ -379,7 +379,7 @@ private fun CodeLiveBuildView(progress: CodeRoundProgress?, elapsedSeconds: Int)
         Spacer(Modifier.height(8.dp))
         if (shown.isEmpty()) {
             Text(
-                "En attente du premier fichier du modèle…",
+                "En attente du premier fichier généré par le modèle…",
                 style = MaterialTheme.typography.bodyMedium,
             )
         } else {
@@ -518,7 +518,7 @@ private fun CodeProjectList(
             Spacer(Modifier.weight(1f))
             Button(onClick = onNewProject, modifier = Modifier.testTag("code_new_project")) { Text("Nouveau projet") }
         }
-        Text("Code projects", style = MaterialTheme.typography.headlineSmall)
+        Text("Projets de code", style = MaterialTheme.typography.headlineSmall)
         Text(
             "Petites applications web que Faraday crée avec le modèle chargé. Choisissez-en une et pilotez " +
                 "le travail depuis la conversation : saisissez ou dictez ce qu’il faut créer ou modifier.",
@@ -537,11 +537,11 @@ private fun CodeProjectList(
                     Column(Modifier.fillMaxWidth().padding(vertical = 8.dp).testTag("code_project_${project.id}")) {
                         Text(project.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(
-                            "${project.rounds} rounds · updated ${formatUpdated(project.updatedAtMillis)}",
+                            "${project.rounds} itérations · mis à jour ${formatUpdated(project.updatedAtMillis)}",
                             style = MaterialTheme.typography.bodySmall,
                         )
                         Row {
-                            Button(onClick = { onOpen(project) }, modifier = Modifier.testTag("code_open_${project.id}")) { Text("Travailler ici") }
+                            Button(onClick = { onOpen(project) }, modifier = Modifier.testTag("code_open_${project.id}")) { Text("Ouvrir le projet") }
                             Spacer(Modifier.width(8.dp))
                             TextButton(onClick = { onRename(project) }) { Text("Renommer") }
                             TextButton(onClick = { onDelete(project) }) { Text("Supprimer") }
@@ -573,7 +573,7 @@ private fun CodeCreatePanel(onDismiss: () -> Unit, onCreate: (name: String, firs
             TextButton(onClick = onDismiss) { Text("Annuler") }
             Spacer(Modifier.weight(1f))
         }
-        Text("New code project", style = MaterialTheme.typography.headlineSmall)
+        Text("Nouveau projet de code", style = MaterialTheme.typography.headlineSmall)
         Spacer(Modifier.height(12.dp))
         OutlinedTextField(
             value = name, onValueChange = { name = it },
@@ -582,7 +582,7 @@ private fun CodeCreatePanel(onDismiss: () -> Unit, onCreate: (name: String, firs
         )
         OutlinedTextField(
             value = request, onValueChange = { request = it },
-            label = { Text("Première demande") },
+            label = { Text("Première instruction") },
             modifier = Modifier.fillMaxWidth().testTag("code_create_request"),
         )
         Text(
@@ -595,7 +595,7 @@ private fun CodeCreatePanel(onDismiss: () -> Unit, onCreate: (name: String, firs
             onClick = { onCreate(name.trim(), request.trim()) },
             enabled = request.isNotBlank(),
             modifier = Modifier.testTag("code_create_confirm"),
-        ) { Text("Créer et démarrer") }
+        ) { Text("Créer et lancer") }
     }
 }
 
@@ -611,7 +611,7 @@ private fun CodeRenamePanel(
             TextButton(onClick = onDismiss) { Text("Annuler") }
             Spacer(Modifier.weight(1f))
         }
-        Text("Rename project", style = MaterialTheme.typography.headlineSmall)
+        Text("Renommer le projet", style = MaterialTheme.typography.headlineSmall)
         Spacer(Modifier.height(12.dp))
         OutlinedTextField(
             value = name, onValueChange = { name = it },
@@ -656,7 +656,7 @@ fun CodePreviewViewer(
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             if (project == null) {
                 Column(Modifier.fillMaxSize().padding(16.dp)) {
-                    Text("No project is picked.", style = MaterialTheme.typography.bodyMedium)
+                    Text("Aucun projet n’est sélectionné.", style = MaterialTheme.typography.bodyMedium)
                     TextButton(onClick = onDismiss) { Text("Fermer") }
                 }
             } else {
@@ -709,7 +709,7 @@ fun CodePreviewViewer(
                                 tick = consoleTick + projectsVersion,
                                 busy = roundInFlight,
                                 onFixErrors = { controller.fixErrors() },
-                                onClear = { controller.consoleStore.clear(); consoleTick++ },
+                                onEffacer = { controller.consoleStore.clear(); consoleTick++ },
                             )
                         }
                     }
@@ -725,7 +725,7 @@ private fun CodeConsolePane(
     tick: Int,
     busy: Boolean,
     onFixErrors: () -> Unit,
-    onClear: () -> Unit,
+    onEffacer: () -> Unit,
 ) {
     val entries = remember(tick, consoleStore) { consoleStore.entries() }
     Column(
@@ -734,11 +734,11 @@ private fun CodeConsolePane(
     ) {
         Row {
             Text("Console", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f).padding(top = 8.dp))
-            TextButton(onClick = onClear) { Text("Clear") }
-            Button(onClick = onFixErrors, enabled = !busy, modifier = Modifier.testTag("code_fix_errors")) { Text("Fix errors") }
+            TextButton(onClick = onEffacer) { Text("Effacer") }
+            Button(onClick = onFixErrors, enabled = !busy, modifier = Modifier.testTag("code_fix_errors")) { Text("Corriger les erreurs") }
         }
         if (entries.isEmpty()) {
-            Text("Nothing reported yet. Errors the page throws appear here, newest last.")
+            Text("Aucun message pour le moment. Les erreurs générées par la page apparaîtront ici, de la plus ancienne à la plus récente.")
         } else {
             LazyColumn {
                 items(entries) { entry ->
