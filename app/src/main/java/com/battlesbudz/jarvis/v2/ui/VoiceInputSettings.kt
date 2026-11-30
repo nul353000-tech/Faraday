@@ -63,7 +63,7 @@ internal fun VoiceInputSettings(enabled: Boolean, onBusy: (Boolean) -> Unit) {
                             onClick = {
                                 VoiceInputMode.captionEngine(context, engine); captionEngine = engine
                                 captionMenuOpen = false
-                                message = "${engine?.label ?: "Désactivé"} captions will apply to the next captured turn."
+                                message = "${engine?.label ?: "Désactivé"} s’appliquera aux prochains sous-titres de la session."
                             }
                         )
                     }
@@ -81,11 +81,11 @@ internal fun VoiceInputSettings(enabled: Boolean, onBusy: (Boolean) -> Unit) {
                         AsrEngine.select(context, engine); selected = engine
                         message = if (engine == AsrEngine.WHISPER_NPU) "Whisper essaiera d’utiliser le NPU Snapdragon lors du prochain appel, avec un repli sur le processeur si nécessaire."
                             else "${engine.label} sera utilisé lors de votre prochain appel vocal."
-                    } catch (cancelled: AnnulerlationException) { throw cancelled }
+                    } catch (cancelled: CancellationException) { throw cancelled }
                     catch (error: Throwable) { message = error.message ?: "Échec du téléchargement" }
                     finally { busy = false }
                 }
-            }) { Text("Use ${engine.label}") }
+            }) { Text("Utiliser ${engine.label}") }
         }
         Text("Whisper transcrit votre voix directement sur ce téléphone. L’option NPU Snapdragon utilise le processeur si l’accélération matérielle n’est pas disponible.", style = MaterialTheme.typography.bodySmall)
         // Smart Turn endpointing and microphone noise reduction run
