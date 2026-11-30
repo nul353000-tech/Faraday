@@ -39,8 +39,8 @@ fun JarvisApp(
     callState: kotlinx.coroutines.flow.StateFlow<com.battlesbudz.jarvis.v2.voice.VoiceSessionState>,
     onSendChat: (String, com.battlesbudz.jarvis.v2.chat.ChatAttachment?) -> String?,
     onSelectConversation: (String?) -> String?,
-    onDeleteConversation: (String) -> String? = { "Delete is unavailable right now." },
-    onNewPrivateConversation: () -> String? = { "Private chat is unavailable right now." },
+    onDeleteConversation: (String) -> String? = { "La suppression est indisponible pour le moment." },
+    onNewPrivateConversation: () -> String? = { "La conversation privée est indisponible pour le moment." },
     onSelectModel: (com.battlesbudz.jarvis.v2.ai.LocalModelSpec) -> String?,
     onDeleteModel: (com.battlesbudz.jarvis.v2.ai.LocalModelSpec) -> String?,
     voicePlayback: kotlinx.coroutines.flow.StateFlow<com.battlesbudz.jarvis.v2.voice.VoicePlaybackFrame>,
@@ -74,7 +74,7 @@ fun JarvisApp(
     onSilentWork: (Boolean) -> Unit = {},
     workflowSettings: kotlinx.coroutines.flow.StateFlow<com.battlesbudz.jarvis.v2.actions.WorkflowSettingsProjection?>? = null,
     onWorkflowSetEnabled: (String, Boolean) -> Unit = { _, _ -> },
-    onConnectMcpServer: (String, String, String, (String) -> Unit) -> Unit = { _, _, _, done -> done("MCP setup is unavailable right now.") },
+    onConnectMcpServer: (String, String, String, (String) -> Unit) -> Unit = { _, _, _, done -> done("La configuration MCP est indisponible pour le moment.") },
     // Route B spike: incremental-prefill parity harness (development diagnostics).
     routeBSpikeReport: kotlinx.coroutines.flow.StateFlow<String?>? = null,
     onRunRouteBParitySpike: () -> Unit = {},
@@ -169,9 +169,9 @@ fun JarvisApp(
                     val wispPresence: @Composable () -> Unit = {
                         WispPresence(conversationHistory, chatBusy, callState, voicePlayback, phoneTasks, phoneTaskError,
                             agentActivity, setupActivity = when {
-                                setup.modelDownloadRunning -> WispPresentation(WispActivity.CONNECTING, "Installing model")
-                                setup.modelImportRunning -> WispPresentation(WispActivity.CHECKING, "Importing model")
-                                setup.smokeTestRunning -> WispPresentation(WispActivity.THINKING, "Testing model")
+                                setup.modelDownloadRunning -> WispPresentation(WispActivity.CONNECTING, "Installation du modèle")
+                                setup.modelImportRunning -> WispPresentation(WispActivity.CHECKING, "Importation du modèle")
+                                setup.smokeTestRunning -> WispPresentation(WispActivity.THINKING, "Test du modèle")
                                 else -> null
                             })
                     }
