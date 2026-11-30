@@ -92,7 +92,7 @@ internal class ModelSetupState(
             selectedModel = store.selectedModel()
             refreshReadiness()
             automaticSmokeTestAttempted = false
-            setupStatus = "Selected ${selectedModel.id}."
+            setupStatus = "${selectedModel.id} sélectionné."
         }
         return selectionError
     }
@@ -101,7 +101,7 @@ internal class ModelSetupState(
         selectionError = actions().delete(selectedModel)
         refreshReadiness()
         automaticSmokeTestAttempted = false
-        if (selectionError == null) setupStatus = "${selectedModel.id} deleted. Choose an installed model or download one."
+        if (selectionError == null) setupStatus = "${selectedModel.id} supprimé. Choisissez un modèle installé ou téléchargez-en un."
     }
 
     /** Single funnel for download progress so the speed estimate stays consistent. */
@@ -115,7 +115,7 @@ internal class ModelSetupState(
         downloadSpeedTracker.reset()
         downloadSpeedBytesPerSec = 0.0
         recordDownloadProgress(0L, -1L)
-        downloadNotice = "Preparing ${spec.id}…"
+        downloadNotice = "Préparation de ${spec.id}…"
         actions().download(spec, { bytes, total ->
             recordDownloadProgress(bytes, total)
         }, { message ->
@@ -146,13 +146,13 @@ internal class ModelSetupState(
     fun importModel(uri: Uri?, spec: LocalModelSpec) {
         if (uri == null) return
         modelImportRunning = true
-        setupStatus = "Importing local model…"
+        setupStatus = "Importation du modèle local…"
         actions().importModel(uri, spec) { result ->
             modelImportRunning = false
             setupStatus = result
-            if (result == "Model imported successfully.") {
+            if (result == "Modèle importé avec succès.") {
                 modelsReady = store.isUsable()
-                setupStatus = "${selectedModel.id} imported. Test it to start chatting."
+                setupStatus = "${selectedModel.id} importé. Testez-le pour commencer à discuter."
             }
         }
     }
@@ -179,7 +179,7 @@ internal fun rememberModelSetupState(store: ModelStore, actions: ModelSetupActio
     val smokeTestPassed = rememberSaveable { mutableStateOf(store.isUsable() && store.smokeTestPassed()) }
     val setupStatus = rememberSaveable { mutableStateOf(
         if (store.smokeTestAttempted() && !store.smokeTestPassed())
-            "The last model test did not pass or was interrupted. Retry the test or select another model."
+            "Le dernier test du modèle a échoué ou a été interrompu. Réessayez le test ou sélectionnez un autre modèle."
         else "",
     ) }
     val currentActions = rememberUpdatedState(actions)
@@ -202,7 +202,7 @@ private fun ObserveModelSetup(state: ModelSetupState) {
                 try { store.verifyIntegrity(selected) } finally { store.endModelOperation() }
             }
             state.modelsReady = store.isUsable(selected)
-            if (recovered == false) state.setupStatus = "The installed model did not pass verification. Re-import it or delete it before downloading a replacement."
+            if (recovered == false) state.setupStatus = "Le modèle installé n’a pas réussi la vérification. Réimportez-le ou supprimez-le avant d’en télécharger un autre."
         }
     }
     LaunchedEffect(state.selectedModel.id) {
@@ -216,7 +216,7 @@ private fun ObserveModelSetup(state: ModelSetupState) {
                 state.partialDownloadBytes = store.partialDownloadBytes(state.selectedModel)
                 if (active != null) {
                     // A stall (backing off before a retry) overrides the phase
-                    // text so the UI says "Retrying…", not just "Downloading…".
+                    // text so the UI says "Nouvelle tentative…", not just "Téléchargement…".
                     val stallNote = active.progress.getString("stall")?.takeIf { it.isNotEmpty() }
                     (stallNote ?: active.progress.getString("stage"))?.let {
                         state.downloadNotice = it
