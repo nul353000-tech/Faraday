@@ -40,24 +40,24 @@ internal fun CallEvidenceExport(actions: CallEvidenceActions, enabled: Boolean) 
                     writeCallEvidenceZip(CallEvidenceSnapshot(report, audio),
                         checkNotNull(context.contentResolver.openOutputStream(uri)))
                 }
-                status = "Call test ZIP saved."
+                status = "Archive ZIP du test d’appel enregistrée."
             } catch (cancelled: CancellationException) { throw cancelled }
-            catch (error: Exception) { status = "Save failed: ${error.message}" }
+            catch (error: Exception) { status = "Échec de l’enregistrement : ${error.message}" }
         }
     }
-    Text("Diagnostic audio is off by default. Recording retains a bounded sample in memory, including nearby speech: up to 800 KB per stream and 4 MB total. Older audio may be dropped; this is not a whole-call recording. Audio is only written to a file when you export.", style = MaterialTheme.typography.bodySmall)
+    Text("Le diagnostic audio est désactivé par défaut. L’enregistrement conserve temporairement en mémoire un échantillon limité, y compris les paroles proches : jusqu’à 800 Ko par flux et 4 Mo au total. Les données audio les plus anciennes peuvent être supprimées ; il ne s’agit pas d’un enregistrement intégral de l’appel. L’audio n’est écrit dans un fichier que lors de l’exportation.", style = MaterialTheme.typography.bodySmall)
     TextButton(enabled = enabled, onClick = {
         actions.armAudio()
         pending = null
         pendingAudio = null
-        status = "The next call will retain a bounded audio sample in memory. Export it after ending the call."
-    }) { Text("Record next call audio for diagnosis") }
+        status = "Le prochain appel conservera un échantillon audio limité en mémoire. Exportez-le après avoir terminé l’appel."
+    }) { Text("Enregistrer l’audio du prochain appel à des fins de diagnostic") }
     TextButton(enabled = enabled, onClick = {
         actions.clearAudio()
         pending = null
         pendingAudio = null
-        status = "Diagnostic audio cleared; recording disarmed."
-    }) { Text("Clear diagnostic audio") }
+        status = "Données audio de diagnostic effacées ; enregistrement désactivé."
+    }) { Text("Effacer l’audio de diagnostic") }
     TextButton(enabled = enabled, onClick = {
         val snapshot = actions.snapshot()
         pendingAudio = snapshot.audio
@@ -67,9 +67,9 @@ internal fun CallEvidenceExport(actions: CallEvidenceActions, enabled: Boolean) 
         } catch (error: Exception) {
             pending = null
             pendingAudio = null
-            status = "Save failed: ${error.message}"
+            status = "Échec de l’enregistrement : ${error.message}"
         }
-    }) { Text("Save latest call test ZIP") }
+    }) { Text("Enregistrer la dernière archive ZIP du test d’appel") }
     if (status.isNotEmpty()) Text(status)
 }
 
