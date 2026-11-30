@@ -46,8 +46,8 @@ object ReminderNotification {
         val manager = manager(context) ?: return
         if (manager.getNotificationChannel(CHANNEL_ID) == null) {
             manager.createNotificationChannel(NotificationChannel(
-                CHANNEL_ID, "Reminders", NotificationManager.IMPORTANCE_HIGH).apply {
-                description = "Time-critical reminders. Follows the phone's Do Not Disturb setting."
+                CHANNEL_ID, "Rappels", NotificationManager.IMPORTANCE_HIGH).apply {
+                description = "Rappels urgents. Respecte le réglage Ne pas déranger du téléphone."
                 lockscreenVisibility = Notification.VISIBILITY_SECRET
             })
         }
