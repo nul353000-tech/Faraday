@@ -48,7 +48,7 @@ fun PipelineBenchmarkScreen(store: AndroidPipelineBenchmarkStore, onClose: () ->
     val report = remember(samples) { PipelineBenchmarkReport(samples, System.currentTimeMillis()) }
     val exportState = rememberBenchmarkExport(report, conversationReplies.takeIf { scoped },
         scopeLabel = if (!scoped) "all retained benchmarks" else
-            "conversation=${conversationId ?: "undisponibles"}; call=${callId ?: "undisponibles"}",
+            "conversation=${conversationId ?: "non disponible"}; call=${callId ?: "non disponible"}",
         onStatus = { status = it })
     BenchmarkExportDialog(exportState, onStatus = { status = it })
     Column(Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp).semantics { testTagsAsResourceId = true }.testTag("pipeline_benchmark_screen")) {
@@ -269,5 +269,5 @@ private fun Distribution(label: String, statistics: PipelineBenchmarkStatistics)
         if (statistics.n in 1..19) " (p95 exploratory: fewer than 20 samples)" else "", style = MaterialTheme.typography.bodySmall)
 }
 
-private fun number(value: Double?): String = value?.let { String.format(Locale.ROOT, "%.2f", it) } ?: "undisponibles"
-private fun percent(value: Double?): String = value?.let { String.format(Locale.ROOT, "%.1f%%", it * 100.0) } ?: "undisponibles"
+private fun number(value: Double?): String = value?.let { String.format(Locale.ROOT, "%.2f", it) } ?: "non disponible"
+private fun percent(value: Double?): String = value?.let { String.format(Locale.ROOT, "%.1f%%", it * 100.0) } ?: "non disponible"
