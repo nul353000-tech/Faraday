@@ -217,7 +217,7 @@ internal object WispPresenter {
         if (!detailsAllowed || presentation.activity == WispActivity.READY ||
             presentation.taskKey == null && presentation.label == "Tâche nécessitant votre attention") return null
         val label = ActivityText.publicBlurb(presentation.label)
-        return if (presentation.otherTaskCount > 0) "$label · ${presentation.otherTaskCount} other task${if (presentation.otherTaskCount == 1) "" else "s"}"
+        return if (presentation.otherTaskCount > 0) "$label · ${presentation.otherTaskCount} autre${if (presentation.otherTaskCount == 1) "" else "s"} tâche${if (presentation.otherTaskCount == 1) "" else "s"}"
             else label
     }
 
