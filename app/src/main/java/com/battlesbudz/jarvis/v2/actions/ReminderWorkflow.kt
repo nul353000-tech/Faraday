@@ -113,9 +113,9 @@ private fun resolveClockTime(
 fun buildReminderWorkflow(message: String, atMs: Long, nowMs: Long): WorkflowDefinition {
     val clean = message.trim()
     require(clean.isNotEmpty() && clean.length <= MAX_REMINDER_MESSAGE) {
-        "Reminder text must be 1-$MAX_REMINDER_MESSAGE characters."
+        "Le texte du rappel doit contenir entre 1 et $MAX_REMINDER_MESSAGE caractères."
     }
-    require(atMs > nowMs) { "Reminder time must be in the future." }
+    require(atMs > nowMs) { "L’heure du rappel doit être dans le futur." }
     val stepId = UUID.randomUUID().toString()
     return WorkflowDefinition(
         id = UUID.randomUUID().toString(),
