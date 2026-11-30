@@ -190,9 +190,9 @@ private fun CodeActiveProjectBar(
                     .exportProjectApk(project)
                 when (exportedResult) {
                     is CodeApkExporter.Result.Exported ->
-                        statsStore.recordExport(true, "exported ${project.name} as ${exportedResult.packageName}", null)
+                        statsStore.recordExport(true, "${project.name} exporté sous le nom de package ${exportedResult.packageName}", null)
                     is CodeApkExporter.Result.Refused ->
-                        statsStore.recordExport(false, "export refused on ${project.name}", exportedResult.reason)
+                        statsStore.recordExport(false, "Exportation refusée pour ${project.name}", exportedResult.reason)
                 }
                 exportedResult
             }
@@ -261,7 +261,7 @@ private fun CodeActiveProjectBar(
                 val saved = withContext(Dispatchers.IO) {
                     runCatching {
                         val stream = context.contentResolver.openOutputStream(uri, "wt")
-                            ?: error("the destination is not writable")
+                            ?: error("l’emplacement de destination n’est pas accessible en écriture")
                         stream.use { out -> File(info.filePath).inputStream().use { it.copyTo(out) } }
                     }.isSuccess
                 }
@@ -554,7 +554,7 @@ private fun CodeProjectList(
 }
 
 private fun formatUpdated(millis: Long): String =
-    SimpleDateFormat("MMM d, h:mm a", Locale.US).format(Date(millis))
+    SimpleDateFormat("d MMM, HH:mm", Locale.US).format(Date(millis))
 
 /**
  * The create and rename forms are inline panels, not dialog windows:
