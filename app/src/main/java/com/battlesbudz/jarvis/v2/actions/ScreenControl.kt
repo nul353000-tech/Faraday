@@ -77,12 +77,12 @@ data class ScreenObservation(
 ) {
     /** Compact, model-readable snapshot. Bounded so receipts stay small. */
     fun compactText(token: String, maxNodes: Int = 64): String = buildString {
-        appendLine("Screen: $packageName (${nodes.size} elements)")
+        appendLine("Écran : $packageName (${nodes.size} éléments)")
         if (!isComplete) appendLine("Capture d’écran incomplète : les actions de modification ne sont pas disponibles.")
         nodes.take(maxNodes).forEach { node ->
             appendLine("[${node.id}] ${node.role} \"${node.label.take(60)}\" (${node.bounds})")
         }
-        if (nodes.size > maxNodes) appendLine("... ${nodes.size - maxNodes} more elements omitted")
+        if (nodes.size > maxNodes) appendLine("... ${nodes.size - maxNodes} éléments supplémentaires omis")
         append("observation token: $token")
     }
 }
@@ -334,7 +334,7 @@ class ScreenControlSession(
         if (liveContentFingerprint == null || liveContentFingerprint != observed.contentFingerprint) {
             return TargetVerification.Rejected(
                 "Cette observation n’est plus à jour : le contenu de l’écran a changé " +
-                    "since it was observed. Appelez à nouveau screen_observe pour obtenir les nouvelles cibles."
+                    "depuis son observation. Appelez à nouveau screen_observe pour obtenir les nouvelles cibles."
             )
         }
         val node = observed.nodes.firstOrNull { it.id == targetId }
