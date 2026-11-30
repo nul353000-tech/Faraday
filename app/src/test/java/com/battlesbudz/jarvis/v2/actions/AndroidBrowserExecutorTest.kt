@@ -152,21 +152,21 @@ class AndroidBrowserExecutorTest {
         // nonempty during the request — it never claims the platform
         // password manager performed the fill, because no supported platform
         // event establishes that.
-        assertTrue("got: ${filled.message}", filled.message.contains("Filled the login for"))
-        assertFalse("got: ${filled.message}", filled.message.contains("password manager"))
+        assertTrue("got: ${filled.message}", filled.message.contains("Formulaire de connexion de"))
+        assertFalse("got: ${filled.message}", filled.message.contains("gestionnaire de mots de passe"))
 
         h.bridge.credentialOutcome = CredentialFillOutcome.NO_CREDENTIALS
         val none = h.executor.execute(MobileAction.BrowseLogin(token))
         assertFalse(none.succeeded)
         // Neutral: the backend cannot tell "no login saved" from "the user
         // dismissed the prompt", so neither may be claimed.
-        assertTrue("got: ${none.message}", none.message.contains("didn't fill a login"))
-        assertFalse("got: ${none.message}", none.message.contains("no login saved"))
+        assertTrue("got: ${none.message}", none.message.contains("n’a pas rempli les identifiants"))
+        assertFalse("got: ${none.message}", none.message.contains("aucun identifiant enregistré"))
 
         h.bridge.credentialOutcome = CredentialFillOutcome.UNAVAILABLE
         val unavailable = h.executor.execute(MobileAction.BrowseLogin(token))
         assertFalse(unavailable.succeeded)
-        assertTrue("got: ${unavailable.message}", unavailable.message.contains("isn't available"))
+        assertTrue("got: ${unavailable.message}", unavailable.message.contains("est indisponible"))
     }
 
     @Test fun secretFillTextIsNamedForRedaction() {
