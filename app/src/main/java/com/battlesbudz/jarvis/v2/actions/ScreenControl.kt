@@ -312,35 +312,35 @@ class ScreenControlSession(
         val observed = observation
         if (observed == null || token != this.token) {
             return TargetVerification.Rejected(
-                "That screen observation is stale — the screen changed. " +
-                    "Call screen_observe again for fresh targets."
+                "Cette observation de l’écran n’est plus à jour : l’écran a changé. " +
+                    "Appelez à nouveau screen_observe pour obtenir les nouvelles cibles."
             )
         }
         if (observed.windowIdentity.isBlank() || liveWindowIdentity == null ||
             liveWindowIdentity != observed.windowIdentity
         ) {
             return TargetVerification.Rejected(
-                "That screen observation is from a different window — the screen " +
-                    "changed or another window is now active. " +
-                    "Call screen_observe again for fresh targets."
+                "Cette observation provient d’une autre fenêtre : l’écran " +
+                    "a changé ou une autre fenêtre est maintenant active. " +
+                    "Appelez à nouveau screen_observe pour obtenir les nouvelles cibles."
             )
         }
         if (!observed.isComplete || observed.contentFingerprint.isBlank()) {
             return TargetVerification.Rejected(
-                "This screen could not be read completely, so I cannot safely control it. " +
-                    "Open a simpler screen and call screen_observe again."
+                "Cet écran n’a pas pu être lu intégralement ; je ne peux donc pas le contrôler en toute sécurité. " +
+                    "Ouvrez un écran plus simple et appelez à nouveau screen_observe."
             )
         }
         if (liveContentFingerprint == null || liveContentFingerprint != observed.contentFingerprint) {
             return TargetVerification.Rejected(
-                "That screen observation is stale — the screen content changed " +
-                    "since it was observed. Call screen_observe again for fresh targets."
+                "Cette observation n’est plus à jour : le contenu de l’écran a changé " +
+                    "since it was observed. Appelez à nouveau screen_observe pour obtenir les nouvelles cibles."
             )
         }
         val node = observed.nodes.firstOrNull { it.id == targetId }
             ?: return TargetVerification.Rejected(
                 "La cible $targetId n’est pas présente sur l’écran actuel. " +
-                    "Call screen_observe again for fresh targets."
+                    "Appelez à nouveau screen_observe pour obtenir les nouvelles cibles."
             )
         requireNode(node)?.let { return TargetVerification.Rejected(it) }
         return TargetVerification.Verified(
