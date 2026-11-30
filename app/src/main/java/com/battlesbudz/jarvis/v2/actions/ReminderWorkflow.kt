@@ -30,9 +30,11 @@ data class ReminderSpec(val message: String, val atMs: Long)
 /** Maximum reminder message length, enforced by the parser, validator and coordinator alike. */
 const val MAX_REMINDER_MESSAGE = 256
 
-private val REMIND_LEAD = Regex("""(?i)^remind\s+me(?:\s+to|\s+about)?\s+""")
+private val REMIND_LEAD = Regex("""(?i)^(?:remind\s+me(?:\s+to|\s+about)?|rappelle[- ]moi(?:\s+(?:de|pour|d\x27))?)\s+""")
 private val AT_TIME = Regex("""(?i)(?:^|\s)(?:(tomorrow|today)\s+)?at\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)?\s*$""")
 private val IN_DURATION = Regex("""(?i)\bin\s+(\d{1,3})\s+(minutes?|hours?)\s*$""")
+private val IN_DURATION_FR = Regex("""(?i)\bdans\s+(\d{1,3})\s+(minutes?|min|heures?|h)\s*$""")
+private val AT_TIME_FR = Regex("""(?i)(?:^|\s)(?:(demain|aujourd[\x27’]hui)\s+)?(?:à\s*)?(\d{1,2})(?:(?:h|:)(\d{2})?)?\s*$""")
 
 private data class ParsedTime(val atMs: Long, val matchStart: Int)
 
@@ -54,12 +56,18 @@ fun parseReminderRequest(clause: String, nowMs: Long): ReminderSpec? {
 }
 
 private fun parseReminderTimeAtEnd(body: String, nowMs: Long): ParsedTime? {
-    IN_DURATION.find(body)?.let { match ->
+    (IN_DURATION.find(body) ?: IN_DURATION_FR.find(body))?.let { match ->
         val amount = match.groupValues[1].toLongOrNull() ?: return null
-        val unitMs = if (match.groupValues[2].startsWith("hour", ignoreCase = true)) 3_600_000L else 60_000L
+        val unit = match.groupValues[2].lowercase(Locale.ROOT)
+        val unitMs = if (unit.startsWith("hour") || unit.startsWith("heure") || unit == "h") 3_600_000L else 60_000L
         val durationMs = try { Math.multiplyExact(amount, unitMs) } catch (_: ArithmeticException) { return null }
         if (durationMs !in 60_000L..86_400_000L) return null
         return ParsedTime(nowMs + durationMs, match.range.first)
+    }
+    AT_TIME_FR.find(body)?.let { match ->
+        val atMs = resolveClockTime(match.groupValues[1], match.groupValues[2], match.groupValues[3], "", nowMs)
+            ?: return null
+        return ParsedTime(atMs, match.range.first)
     }
     AT_TIME.find(body)?.let { match ->
         val atMs = resolveClockTime(
@@ -98,7 +106,7 @@ private fun resolveClockTime(
     // Anchor "today" to the caller's clock, not the wall clock: nowMs is the
     // deterministic reference for both parsing and tests.
     val today = Instant.ofEpochMilli(nowMs).atZone(zone).toLocalDate()
-    val date = if (day.equals("tomorrow", ignoreCase = true)) today.plusDays(1) else today
+    val date = if (day.equals("tomorrow", ignoreCase = true) || day.equals("demain", ignoreCase = true)) today.plusDays(1) else today
     fun at(date: LocalDate): Long =
         ZonedDateTime.of(date, LocalTime.of(hour24, minute), zone).toInstant().toEpochMilli()
     var fireAt = at(date)
