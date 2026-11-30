@@ -267,10 +267,10 @@ internal object ActionRequestText {
     }
 
     private val SCHEDULE_VIEWS = listOf(
-        "montre(?: moi)? (?:mon |le )?planning",
-        "affiche(?: moi)? (?:mon |le )?planning",
+        "montre(?:[- ]moi)? (?:mon |le )?planning",
+        "affiche(?:[- ]moi)? (?:mon |le )?planning",
         "(?:quel est|c'est quoi) (?:mon |le )?planning",
-        "(?:liste|affiche|montre)(?: moi)? (?:mes )?rappels?",
+        "(?:liste|affiche|montre)(?:[- ]moi)? (?:mes )?rappels?",
         "quels? rappels? (?:ai-je|j'ai)",
         "où (?:est|sont) (?:mon |mes )?rappels?",
         "qu'est-ce qui est (?:prévu|programmé)",
