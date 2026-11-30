@@ -183,9 +183,9 @@ class ReminderPlanTest {
         val created = coordinator.createReminder("go door dashing", epoch(10, 7, 16, 0))
         assertTrue("ledger write must succeed: ${created.message}", created.succeeded)
         assertTrue("receipt must claim the set honestly: ${created.message}",
-            created.message.startsWith("Reminder set for"))
+            created.message.startsWith("Rappel programmé pour le"))
         assertTrue("receipt must name the requested time: ${created.message}",
-            created.message.contains("4:00 PM"))
+            created.message.contains("16:00"))
         assertEquals(1, scheduledOccurrences.size)
         assertEquals(epoch(10, 7, 16, 0), scheduledOccurrences.single().scheduledForMs)
         val listed = coordinator.describeSchedule()
@@ -193,7 +193,7 @@ class ReminderPlanTest {
         assertTrue("schedule must contain the reminder text: ${listed.message}",
             listed.message.contains("go door dashing"))
         assertFalse("schedule must not claim emptiness: ${listed.message}",
-            listed.message.contains("Nothing is scheduled"))
+            listed.message.contains("Aucun rappel"))
     }
 
     @Test fun ledgerWriteFailureReportsHonestlyAndNeverClaimsSuccess() {
@@ -208,9 +208,9 @@ class ReminderPlanTest {
         val created = coordinator.createReminder("go door dashing", epoch(10, 7, 16, 0))
         assertFalse("failed write must not succeed", created.succeeded)
         assertFalse("failed write must never claim the reminder was set: ${created.message}",
-            created.message.contains("Reminder set"))
+            created.message.contains("Rappel programmé"))
         assertTrue("failed write must say plainly it could not set it: ${created.message}",
-            created.message.contains("couldn't"))
+            created.message.contains("Je n’ai pas pu"))
         val listed = coordinator.describeSchedule()
         assertFalse("unreadable schedule must not succeed", listed.succeeded)
     }
@@ -219,7 +219,7 @@ class ReminderPlanTest {
         val listed = coordinator().describeSchedule()
         assertTrue("empty schedule read must succeed: ${listed.message}", listed.succeeded)
         assertTrue("empty schedule must say so honestly: ${listed.message}",
-            listed.message.contains("Nothing is scheduled"))
+            listed.message.contains("Aucun rappel"))
     }
 
     @Test fun pastTimeIsRejectedBeforeAnyLedgerWrite() {
@@ -227,7 +227,7 @@ class ReminderPlanTest {
         val created = coordinator(store).createReminder("go door dashing", now - 1_000)
         assertFalse(created.succeeded)
         assertTrue("past time must be reported plainly: ${created.message}",
-            created.message.contains("already passed"))
+            created.message.contains("déjà passée"))
         assertTrue("no workflow may be written for a rejected reminder",
             WorkflowLedger(store, now = clock).list().isEmpty())
     }
