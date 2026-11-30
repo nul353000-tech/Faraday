@@ -28,7 +28,7 @@ class ExecutionResult private constructor(
     companion object {
         fun battery(percent: Int): ExecutionResult {
             require(percent in 0..100)
-            return ExecutionResult(true, "Battery is at $percent percent.", Outcome.SUCCEEDED, percent)
+            return ExecutionResult(true, "La batterie est à $percent %.", Outcome.SUCCEEDED, percent)
         }
     }
 }
@@ -46,11 +46,11 @@ class MobileActionPipeline(
                 throw cancelled
             } catch (_: SecurityException) {
                 ExecutionResult(ExecutionResult.Outcome.DENIED_PERMISSION,
-                    "Android denied permission to perform this action.")
+                    "Android a refusé l’autorisation nécessaire pour effectuer cette action.")
             } catch (_: IllegalStateException) {
                 // The side effect may have happened before the service failed. Do not retry.
                 ExecutionResult(ExecutionResult.Outcome.UNKNOWN_COMPLETION,
-                    "Android could not confirm that this action completed.")
+                    "Android n’a pas pu confirmer que cette action a été effectuée.")
             }
             is ActionValidation.Rejected -> ExecutionResult(ExecutionResult.Outcome.REJECTED_VALIDATION, validation.reason)
         }
