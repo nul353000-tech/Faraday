@@ -29,7 +29,7 @@ import kotlin.math.roundToInt
 /**
  * Model browsing/storage UI reused by first-run setup and conversation settings.
  * [simplified] is the Settings-dialog variant (2026-10-22 simplification): it
- * omits the Memory shortcut and the tool reliability check, which stay on the
+ * omits the Mémoire shortcut and the tool reliability check, which stay on the
  * first-run setup surface only.
  */
 @Composable
@@ -37,16 +37,16 @@ internal fun ModelSelectionSection(
     state: ModelSetupState,
     enabled: Boolean,
     benchmarkStore: com.battlesbudz.jarvis.v2.diagnostics.AndroidPipelineBenchmarkStore,
-    onOpenMemory: () -> Unit,
+    onOpenMémoire: () -> Unit,
     simplified: Boolean = false
 ) {
     val phoneContext = LocalContext.current
     val uriHandler = LocalUriHandler.current
     var phone by remember { mutableStateOf(PhoneCheck.read(phoneContext)) }
     Column {
-        Text("AI model", style = MaterialTheme.typography.titleMedium)
+        Text("Modèle d’IA", style = MaterialTheme.typography.titleMedium)
         var expanded by remember { mutableStateOf(false) }
-        var confirmingDelete by remember { mutableStateOf(false) }
+        var confirmingSupprimer by remember { mutableStateOf(false) }
         var discardTarget by remember { mutableStateOf<LocalModelSpec?>(null) }
         var detailsOpen by remember(state.selectedModel.id) { mutableStateOf(false) }
         var storageRevision by remember { mutableStateOf(0) }
@@ -63,13 +63,13 @@ internal fun ModelSelectionSection(
         }
         LaunchedEffect(canBrowse, canManage) {
             if (!canBrowse) expanded = false
-            if (!canManage) { confirmingDelete = false; discardTarget = null }
+            if (!canManage) { confirmingSupprimer = false; discardTarget = null }
         }
         OutlinedButton(
             enabled = canBrowse,
             onClick = { phone = PhoneCheck.read(phoneContext); expanded = true },
             modifier = Modifier.fillMaxWidth().testTag("model_browse")
-        ) { Text("Browse model families · ${com.battlesbudz.jarvis.v2.ai.ModelGuide.family(state.selectedModel)}") }
+        ) { Text("Parcourir les familles de modèles · ${com.battlesbudz.jarvis.v2.ai.ModelGuide.family(state.selectedModel)}") }
         Text(state.selectedModel.id, style = MaterialTheme.typography.titleSmall)
         ModelCompatibilityLabel(state.selectedModel)
         if (expanded && canBrowse) ModelBrowser(
@@ -90,7 +90,7 @@ internal fun ModelSelectionSection(
         )
         Text(if (state.store.hasModel(state.selectedModel)) "Installed" else "Not installed")
         if (state.downloadingModelId != null) {
-            Text("Downloading ${state.downloadingModelId}", style = MaterialTheme.typography.bodySmall)
+            Text("Téléchargement de ${state.downloadingModelId}", style = MaterialTheme.typography.bodySmall)
             Text(state.downloadNotice, style = MaterialTheme.typography.bodySmall, maxLines = 2)
             Text(
                 downloadProgressLabel(state.downloadBytes, state.downloadTotalBytes, state.downloadSpeedBytesPerSec),
@@ -102,60 +102,60 @@ internal fun ModelSelectionSection(
                 modifier = Modifier.fillMaxWidth())
             Row {
                 androidx.compose.material3.TextButton(onClick = state::pauseDownload,
-                    modifier = Modifier.testTag("model_pause_download")) { Text("Pause") }
+                    modifier = Modifier.testTag("model_pause_download")) { Text("Mettre en pause") }
                 androidx.compose.material3.TextButton(onClick = {
                     discardTarget = ModelCatalog.resolve(state.downloadingModelId)
-                }, modifier = Modifier.testTag("model_cancel_download")) { Text("Cancel download") }
+                }, modifier = Modifier.testTag("model_cancel_download")) { Text("Annuler le téléchargement") }
             }
-            Text("Pause keeps the progress saved on this phone. Cancel removes it.",
+            Text("Mettre en pause keeps the progress saved on this phone. Annuler removes it.",
                 style = MaterialTheme.typography.bodySmall)
         } else {
             if (state.downloadNotice.isNotBlank()) Text(state.downloadNotice, style = MaterialTheme.typography.bodySmall)
-            if (state.selectedDownloadPaused) {
-                Text("Download paused · ${formatBytes(state.partialDownloadBytes)} saved on this phone",
+            if (state.selectedDownloadMettre en paused) {
+                Text("Téléchargement en pause · ${formatBytes(state.partialDownloadBytes)} enregistrés sur ce téléphone",
                     style = MaterialTheme.typography.bodySmall)
                 Row {
                     androidx.compose.material3.TextButton(onClick = { state.download(state.selectedModel) },
-                        modifier = Modifier.testTag("model_resume_download")) { Text("Resume download") }
+                        modifier = Modifier.testTag("model_resume_download")) { Text("Reprendre le téléchargement") }
                     androidx.compose.material3.TextButton(onClick = { discardTarget = state.selectedModel },
-                        modifier = Modifier.testTag("model_discard_download")) { Text("Cancel download") }
+                        modifier = Modifier.testTag("model_discard_download")) { Text("Annuler le téléchargement") }
                 }
             }
         }
         discardTarget?.let { target ->
             androidx.compose.material3.AlertDialog(
                 onDismissRequest = { discardTarget = null },
-                title = { Text("Cancel the download of ${target.id}?") },
-                text = { Text("This stops the download and removes the progress already saved on this phone. The model can be downloaded again later, starting over. Pausing instead keeps the saved progress.") },
+                title = { Text("Annuler le téléchargement de ${target.id} ?") },
+                text = { Text("Cela arrête le téléchargement et supprime la progression déjà enregistrée sur ce téléphone. Vous pourrez recommencer le téléchargement plus tard. La mise en pause conserve la progression.") },
                 confirmButton = {
                     androidx.compose.material3.TextButton(onClick = {
                         discardTarget = null
                         state.discardDownload(target)
-                    }) { Text("Cancel download") }
+                    }) { Text("Annuler le téléchargement") }
                 },
                 dismissButton = {
-                    androidx.compose.material3.TextButton(onClick = { discardTarget = null }) { Text("Keep it") }
+                    androidx.compose.material3.TextButton(onClick = { discardTarget = null }) { Text("Conserver") }
                 }
             )
         }
         if (!simplified) OutlinedButton(
             enabled = !state.modelImportRunning,
-            onClick = onOpenMemory,
+            onClick = onOpenMémoire,
             modifier = Modifier.fillMaxWidth().testTag("memory_open")
-        ) { Text("Memory") }
+        ) { Text("Mémoire") }
         if (storedBytes > 0L) {
-            OutlinedButton(enabled = canManage && !state.modelDownloadRunning, onClick = { confirmingDelete = true }) {
-                Text("Delete model & cache · %.2f GB".format(java.util.Locale.US, storedBytes / 1_000_000_000.0))
+            OutlinedButton(enabled = canManage && !state.modelDownloadRunning, onClick = { confirmingSupprimer = true }) {
+                Text("Supprimer le modèle et le cache · %.2f Go".format(java.util.Locale.US, storedBytes / 1_000_000_000.0))
             }
         }
-        if (confirmingDelete && canManage) {
+        if (confirmingSupprimer && canManage) {
             androidx.compose.material3.AlertDialog(
-                onDismissRequest = { confirmingDelete = false },
-                title = { Text("Delete ${state.selectedModel.id}?") },
-                text = { Text("Remove this model and its cache from Jarvis to free phone storage. You can download it again later. Any original file in Downloads stays there.") },
+                onDismissRequest = { confirmingSupprimer = false },
+                title = { Text("Supprimer ${state.selectedModel.id} ?") },
+                text = { Text("Supprimer ce modèle et son cache de Jarvis pour libérer de l’espace sur le téléphone. Vous pourrez le télécharger à nouveau. Tout fichier original présent dans Téléchargements sera conservé.") },
                 confirmButton = {
                     androidx.compose.material3.TextButton(onClick = {
-                        confirmingDelete = false
+                        confirmingSupprimer = false
                         val deletedId = state.selectedModel.id
                         state.deleteSelectedModel()
                         if (state.selectionError == null) {
@@ -163,21 +163,21 @@ internal fun ModelSelectionSection(
                             reliabilityStore.clear(deletedId)
                             storageRevision++
                         }
-                    }) { Text("Delete") }
+                    }) { Text("Supprimer") }
                 },
                 dismissButton = {
-                    androidx.compose.material3.TextButton(onClick = { confirmingDelete = false }) { Text("Cancel") }
+                    androidx.compose.material3.TextButton(onClick = { confirmingSupprimer = false }) { Text("Annuler") }
                 }
             )
         }
         if (state.selectedModel.requiresAccess) {
-            Text("Publisher approval required. Accept the model terms in your browser, download its file, then use Import below.",
+            Text("L’approbation de l’éditeur est nécessaire. Acceptez les conditions du modèle dans votre navigateur, téléchargez son fichier, puis utilisez Importer ci-dessous.",
                 style = MaterialTheme.typography.bodySmall)
             androidx.compose.material3.TextButton(onClick = {
                 state.selectedModel.downloadUrl?.substringBefore("/resolve/")?.let { url ->
                     runCatching { uriHandler.openUri(url) }.onFailure { state.selectionError = "Could not open the publisher page." }
                 }
-            }) { Text("Open publisher page") }
+            }) { Text("Ouvrir la page de l’éditeur") }
         }
         Text(com.battlesbudz.jarvis.v2.ai.ModelGuide.quickUse(state.selectedModel), style = MaterialTheme.typography.bodyMedium)
         Text(com.battlesbudz.jarvis.v2.ai.ModelGuide.inputsLabel(state.selectedModel), style = MaterialTheme.typography.labelSmall)
@@ -185,13 +185,13 @@ internal fun ModelSelectionSection(
             Text(it, style = MaterialTheme.typography.bodySmall)
         }
         if (!state.store.hasModel(state.selectedModel)) state.selectedModel.downloadBytes?.let {
-            Text("Download: ${com.battlesbudz.jarvis.v2.ai.ModelGuidance.gb(it)}", style = MaterialTheme.typography.bodySmall)
+            Text("Télécharger : ${com.battlesbudz.jarvis.v2.ai.ModelGuidance.gb(it)}", style = MaterialTheme.typography.bodySmall)
         }
         com.battlesbudz.jarvis.v2.ai.ModelGuidance.storageNotice(state.selectedModel, phone, state.store.hasModel(state.selectedModel))?.let {
             Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
         }
         androidx.compose.material3.TextButton(onClick = { detailsOpen = true }, modifier = Modifier.testTag("selected_model_details")) {
-            Text("Model details")
+            Text("Détails du modèle")
         }
         if (detailsOpen) ModelDetails(state.selectedModel, phone, benchmarkStore, state.store.hasModel(state.selectedModel), reliabilityStore,
             reliabilityFingerprint = { state.store.modelFingerprint(it) }) { detailsOpen = false }
@@ -246,7 +246,7 @@ internal fun ModelSelectionSection(
             Text(it, style = MaterialTheme.typography.bodySmall)
         }
         Text(
-            "Runs 32 prompts per installed tool-capable model and measures exact agreement with the fixture set " +
+            "Exécute 32 requêtes pour chaque modèle installé compatible avec les outils et mesure la correspondance exacte avec le jeu de tests " +
                 "and tool schema — not proof that a requested phone action would succeed. " +
                 "Takes several minutes; keep the app open.",
             style = MaterialTheme.typography.bodySmall
