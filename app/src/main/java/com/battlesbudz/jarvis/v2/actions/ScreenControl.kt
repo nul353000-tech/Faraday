@@ -78,7 +78,7 @@ data class ScreenObservation(
     /** Compact, model-readable snapshot. Bounded so receipts stay small. */
     fun compactText(token: String, maxNodes: Int = 64): String = buildString {
         appendLine("Screen: $packageName (${nodes.size} elements)")
-        if (!isComplete) appendLine("Incomplete screen snapshot: mutations are unavailable.")
+        if (!isComplete) appendLine("Capture d’écran incomplète : les actions de modification ne sont pas disponibles.")
         nodes.take(maxNodes).forEach { node ->
             appendLine("[${node.id}] ${node.role} \"${node.label.take(60)}\" (${node.bounds})")
         }
@@ -254,11 +254,11 @@ class ScreenControlSession(
     val holderGroupId: String? get() = groupId
 
     fun admit(groupId: String, userApproved: Boolean): AdmitResult {
-        require(groupId.isNotBlank()) { "groupId must not be blank" }
+        require(groupId.isNotBlank()) { "L’identifiant du groupe ne doit pas être vide." }
         val current = this.groupId
         if (current != null) {
             return if (current == groupId) AdmitResult.AlreadyAdmitted
-            else AdmitResult.Denied("Screen control is already in use by another task.")
+            else AdmitResult.Denied("Le contrôle de l’écran est déjà utilisé par une autre tâche.")
         }
         if (!userApproved) return AdmitResult.NeedsApproval
         this.groupId = groupId
@@ -339,7 +339,7 @@ class ScreenControlSession(
         }
         val node = observed.nodes.firstOrNull { it.id == targetId }
             ?: return TargetVerification.Rejected(
-                "Target $targetId is not on the current screen. " +
+                "La cible $targetId n’est pas présente sur l’écran actuel. " +
                     "Call screen_observe again for fresh targets."
             )
         requireNode(node)?.let { return TargetVerification.Rejected(it) }
