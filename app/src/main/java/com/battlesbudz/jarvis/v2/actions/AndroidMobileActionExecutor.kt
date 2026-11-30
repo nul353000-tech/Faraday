@@ -379,8 +379,8 @@ class AndroidMobileActionExecutor(
             onDiagnostic("screen_observe result=unavailable")
             return ExecutionResult(
                 false,
-                "Screen observation is not available. Enable Jarvis screen control " +
-                    "in Android Accessibility settings, then try again."
+                "L’observation de l’écran est indisponible. Activez le contrôle de l’écran de Jarvis " +
+                    "dans les paramètres d’accessibilité Android, puis réessayez."
             )
         }
         val observation = screenBridge.observe()
@@ -413,14 +413,14 @@ class AndroidMobileActionExecutor(
             DispatchGate.NeedsAdmission ->
                 return ExecutionResult(
                     false,
-                    "Screen control needs your approval for this task before I can $verb. " +
-                        "Approve the screen task first."
+                    "Le contrôle de l’écran nécessite votre approbation avant que je puisse effectuer cette action : $verb. " +
+                        "Approuvez d’abord la tâche."
                 )
             DispatchGate.Paused ->
                 return ExecutionResult(
                     false,
-                    "Paused while you are touching the screen. I will look at the screen " +
-                        "again and resume when you stop."
+                    "En pause pendant que vous touchez l’écran. Je l’observerai à nouveau " +
+                        "et reprendrai lorsque vous aurez terminé."
                 )
             DispatchGate.ResumeReobserve -> {
                 // Idle resume re-observes the changed screen without a countdown
@@ -464,8 +464,8 @@ class AndroidMobileActionExecutor(
         return if (completed) ExecutionResult(true, successText(node))
         else ExecutionResult(
             false,
-            "I could not $verb \"${node.label}\" — the screen may have changed. " +
-                "Call screen_observe again for fresh targets."
+            "Je n’ai pas pu effectuer l’action $verb sur « ${node.label} » — l’écran a peut-être changé. " +
+                "Appelez à nouveau screen_observe pour obtenir les nouvelles cibles."
         )
     }
 }
