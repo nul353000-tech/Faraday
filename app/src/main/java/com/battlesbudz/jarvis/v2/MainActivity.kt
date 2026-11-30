@@ -80,6 +80,14 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Default the app's Android 13+ per-app language to French on first launch.
+        // Respect a language the user has already selected in Android Settings.
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            val localeManager = getSystemService(android.app.LocaleManager::class.java)
+            if (localeManager.applicationLocales.isEmpty) {
+                localeManager.applicationLocales = android.os.LocaleList.forLanguageTags("fr")
+            }
+        }
         // Issue #19: every screen is laid out against window insets
         // (safeDrawingPadding / imePadding), which is only sound when the
         // window itself never resizes for the keyboard. Left implicit, some
