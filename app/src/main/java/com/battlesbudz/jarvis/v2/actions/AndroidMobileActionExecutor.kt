@@ -471,7 +471,7 @@ class AndroidMobileActionExecutor(
         return if (completed) ExecutionResult(true, successText(node))
         else ExecutionResult(
             false,
-            "Je n’ai pas pu $verbLabel sur « ${node.label} » — l’écran a peut-être changé. " +
+            "Je n’ai pas pu effectuer cette action sur « ${node.label} » (action : $verbLabel) — l’écran a peut-être changé. " +
                 "Appelez à nouveau screen_observe pour obtenir les nouvelles cibles."
         )
     }
