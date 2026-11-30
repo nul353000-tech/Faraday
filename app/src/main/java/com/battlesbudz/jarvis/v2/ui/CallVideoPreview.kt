@@ -114,7 +114,7 @@ internal fun mapFrameBoxToView(
  * use case, so this is the same back-camera feed the frames sent to the
  * vision server come from, never a second camera session. The use case
  * exists only while capture is bound; until it lands (or if the camera
- * degraded) the area shows a plain "starting" state instead of a stale or
+ * degraded) the area shows a plain "Démarrage" state instead of a stale or
  * fake image. Boxes come from the step-3 tracker's PRESENT tracks, mapped
  * with [mapFrameBoxToView] using the hub's noted frame geometry. Nothing
  * here gates on speaking state: the preview stays live while Jarvis
@@ -288,9 +288,9 @@ internal fun CallVideoPreview(modifier: Modifier = Modifier) {
                         controllerState ==
                         com.battlesbudz.jarvis.v2.voice.CallVisionController.State.DENIED
                     ) {
-                        "Camera unavailable — audio only"
+                        "Caméra indisponible — audio uniquement"
                     } else {
-                        "Camera starting…"
+                        "Camera Démarrage…"
                     },
                     color = Color.White,
                     style = MaterialTheme.typography.labelMedium,
