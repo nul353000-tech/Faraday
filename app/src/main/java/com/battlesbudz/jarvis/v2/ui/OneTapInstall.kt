@@ -26,12 +26,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
 /**
- * First-run screen: one "Install and start" button that downloads the default
+ * First-run screen: one "Installer et démarrer" button that downloads the default
  * model (stock Gemma-4-E2B-it) and hands off to the normal app flow once it is
  * installed and its automatic check passes. Shown only when no usable model
  * exists on the device, so there is nothing to configure before the tap.
  *
- * While the transfer runs, the user owns it: Pause stops the work and keeps
+ * While the transfer runs, the user owns it: Mettre en pause stops the work and keeps
  * the downloaded progress on the phone (the paused state below offers
  * Resume), and Cancel — behind a confirmation, because it is destructive —
  * stops the work and removes that saved progress. Neither control existed
@@ -49,7 +49,7 @@ internal fun OneTapInstall(
     partialBytes: Long,
     onInstall: () -> Unit,
     onChooseDifferentModel: () -> Unit,
-    onPause: () -> Unit,
+    onMettre en pause: () -> Unit,
     onResume: () -> Unit,
     onDiscard: () -> Unit
 ) {
@@ -58,22 +58,22 @@ internal fun OneTapInstall(
         val savedBytes = if (downloading) downloadBytes else partialBytes
         AlertDialog(
             onDismissRequest = { confirmingDiscard = false },
-            title = { Text("Cancel this download?") },
+            title = { Text("Annuler ce téléchargement ?") },
             text = {
                 Text(
-                    "This stops the download and removes the " +
-                        "${oneTapMegabytes(savedBytes)} MB already saved on this phone. " +
-                        "Pausing instead keeps that progress, so the download can resume where it left off."
+                    "Cela arrête le téléchargement et supprime les " +
+                        "${oneTapMegabytes(savedBytes)} Mo déjà enregistrés sur ce téléphone. " +
+                        "En le mettant en pause, vous conservez la progression et pourrez reprendre où vous en étiez."
                 )
             },
             confirmButton = {
                 TextButton(
                     onClick = { confirmingDiscard = false; onDiscard() },
                     modifier = Modifier.testTag("one_tap_confirm_discard")
-                ) { Text("Cancel download") }
+                ) { Text("Annuler le téléchargement") }
             },
             dismissButton = {
-                TextButton(onClick = { confirmingDiscard = false }) { Text("Keep it") }
+                TextButton(onClick = { confirmingDiscard = false }) { Text("Conserver") }
             }
         )
     }
@@ -87,7 +87,7 @@ internal fun OneTapInstall(
     ) {
         Text("Faraday", style = MaterialTheme.typography.headlineLarge)
         Text(
-            "Your private on-device assistant. Tap below to download the AI model and get started.",
+            "Votre assistant privé, directement sur votre téléphone. Appuyez ci-dessous pour télécharger le modèle d’IA et commencer.",
             modifier = Modifier.padding(top = 12.dp, bottom = 24.dp),
             textAlign = TextAlign.Center
         )
@@ -115,26 +115,26 @@ internal fun OneTapInstall(
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     OutlinedButton(
-                        onClick = onPause,
+                        onClick = onMettre en pause,
                         modifier = Modifier.weight(1f).testTag("one_tap_pause")
-                    ) { Text("Pause") }
+                    ) { Text("Mettre en pause") }
                     TextButton(
                         onClick = { confirmingDiscard = true },
                         modifier = Modifier.weight(1f).testTag("one_tap_cancel_download")
-                    ) { Text("Cancel download") }
+                    ) { Text("Annuler le téléchargement") }
                 }
                 Text(
-                    "Pause keeps the progress saved on this phone. Cancel removes it.",
+                    "Mettre en pause keeps the progress saved on this phone. Cancel removes it.",
                     style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier.padding(top = 8.dp),
                     textAlign = TextAlign.Center
                 )
             }
         } else if (paused) {
-            Text("Download paused", style = MaterialTheme.typography.titleMedium)
+            Text("Téléchargement en pause", style = MaterialTheme.typography.titleMedium)
             Text(
-                "${oneTapMegabytes(partialBytes)} MB is saved on this phone. " +
-                    "Resume to pick up where the download left off, or cancel to remove it.",
+                "${oneTapMegabytes(partialBytes)} Mo sont enregistrés sur ce téléphone. " +
+                    "Reprenez pour continuer le téléchargement, ou annulez pour supprimer la progression.",
                 modifier = Modifier.padding(top = 8.dp, bottom = 20.dp),
                 textAlign = TextAlign.Center
             )
@@ -143,14 +143,14 @@ internal fun OneTapInstall(
                 enabled = !importing,
                 modifier = Modifier.fillMaxWidth().testTag("one_tap_resume")
             ) {
-                Text("Resume download")
+                Text("Reprendre le téléchargement")
             }
             TextButton(
                 onClick = { confirmingDiscard = true },
                 enabled = !importing,
                 modifier = Modifier.fillMaxWidth().testTag("one_tap_cancel_download")
             ) {
-                Text("Cancel download")
+                Text("Annuler le téléchargement")
             }
             if (status.isNotBlank()) {
                 Text(status, modifier = Modifier.padding(top = 20.dp), textAlign = TextAlign.Center)
@@ -163,7 +163,7 @@ internal fun OneTapInstall(
                 enabled = !downloading && !testing && !importing,
                 modifier = Modifier.fillMaxWidth().testTag("one_tap_install")
             ) {
-                Text("Install and start")
+                Text("Installer et démarrer")
             }
             // Escape hatch to the full setup screen (model browser / import)
             // for anyone who does not want the default model. Idle state
@@ -173,7 +173,7 @@ internal fun OneTapInstall(
                 enabled = !downloading && !testing && !importing,
                 modifier = Modifier.fillMaxWidth().testTag("one_tap_choose_model")
             ) {
-                Text("Choose or import a different model")
+                Text("Choisir ou importer un autre modèle")
             }
             if (status.isNotBlank()) {
                 Text(status, modifier = Modifier.padding(top = 20.dp), textAlign = TextAlign.Center)
