@@ -156,7 +156,7 @@ class AndroidBrowserExecutor(
         onDiagnostic("browse_$verb result=unavailable")
         return ExecutionResult(
             false,
-            "The internal browser isn't available right now, so I couldn't $verb."
+            "Le navigateur intégré est indisponible pour le moment ; je n’ai pas pu effectuer l’action : $verb."
         )
     }
 
@@ -165,20 +165,20 @@ class AndroidBrowserExecutor(
         reconcileTakeover("open")?.let { return it }
         if (!bridge.open(action.url)) {
             onDiagnostic("browse_open result=rejected url=${action.url.take(80)}")
-            return ExecutionResult(false, "I couldn't open ${action.url}.")
+            return ExecutionResult(false, "Je n’ai pas pu ouvrir ${action.url}.")
         }
         // The load is handed off; the snapshot arrives asynchronously and the
         // next browse_read reconciles it. Report the handoff, never a read.
         val host = BrowserNavigationPolicy.hostOf(action.url) ?: action.url
         onDiagnostic("browse_open result=submitted host=$host")
-        return ExecutionResult(true, "Opening $host in the internal browser. Call browse_read for the page.")
+        return ExecutionResult(true, "Ouverture de $host dans le navigateur intégré. Appelez browse_read pour lire la page.")
     }
 
     private fun browseRead(): ExecutionResult {
         if (!bridge.isAvailable()) return bridgeUnavailable("read")
         reconcileTakeover("read")?.let { return it }
         val page = reconcileSnapshot()
-            ?: return ExecutionResult(false, "No page is open in the internal browser yet.")
+            ?: return ExecutionResult(false, "Aucune page n’est encore ouverte dans le navigateur intégré.")
         onDiagnostic("browse_read result=page url=${page.url.take(80)} links=${page.links.size} forms=${page.forms.size}")
         return ExecutionResult(true, page.compactText())
     }
@@ -193,24 +193,24 @@ class AndroidBrowserExecutor(
             is ClickOutcome.Navigating -> {
                 if (!bridge.clickLink(action.linkId)) {
                     onDiagnostic("browse_click result=bridge_rejected")
-                    ExecutionResult(false, "The browser couldn't follow that link.")
+                    ExecutionResult(false, "Le navigateur n’a pas pu suivre ce lien.")
                 } else {
                     onDiagnostic("browse_click result=submitted url=${outcome.url.take(80)}")
                     val host = BrowserNavigationPolicy.hostOf(outcome.url) ?: outcome.url
                     ExecutionResult(
                         true,
-                        "Following the link to $host. Call browse_read for the new page."
+                        "Ouverture du lien vers $host. Appelez browse_read pour lire la nouvelle page."
                     )
                 }
             }
             ClickOutcome.StaleToken ->
-                ExecutionResult(false, "That page changed, so the link target expired. Call browse_read for fresh targets.")
+                ExecutionResult(false, "La page a changé ; la cible du lien n’est plus valide. Appelez browse_read pour obtenir les nouvelles cibles.")
             ClickOutcome.NoSuchLink ->
-                ExecutionResult(false, "There's no link ${action.linkId} on the current page. Call browse_read for fresh targets.")
+                ExecutionResult(false, "Le lien ${action.linkId} n’existe pas sur la page actuelle. Appelez browse_read pour obtenir les nouvelles cibles.")
             ClickOutcome.NoPage ->
-                ExecutionResult(false, "No page is open in the internal browser yet.")
+                ExecutionResult(false, "Aucune page n’est encore ouverte dans le navigateur intégré.")
             ClickOutcome.Paused ->
-                ExecutionResult(false, "Paused while you're using the browser.")
+                ExecutionResult(false, "En pause pendant que vous utilisez le navigateur.")
             is ClickOutcome.RejectedUrl ->
                 ExecutionResult(ExecutionResult.Outcome.REJECTED_VALIDATION, outcome.reason)
         }
@@ -220,20 +220,20 @@ class AndroidBrowserExecutor(
         if (!bridge.isAvailable()) return bridgeUnavailable("back")
         reconcileTakeover("back")?.let { return it }
         val page = session.goBack()
-            ?: return ExecutionResult(false, "There's no earlier page in the browser history.")
+            ?: return ExecutionResult(false, "Il n’y a pas de page précédente dans l’historique du navigateur.")
         bridge.open(page.url)
         onDiagnostic("browse_back result=page url=${page.url.take(80)}")
-        return ExecutionResult(true, "Went back to ${page.title.ifBlank { page.url }}.")
+        return ExecutionResult(true, "Retour à ${page.title.ifBlank { page.url }}.")
     }
 
     private fun browseForward(): ExecutionResult {
         if (!bridge.isAvailable()) return bridgeUnavailable("forward")
         reconcileTakeover("forward")?.let { return it }
         val page = session.goForward()
-            ?: return ExecutionResult(false, "There's no later page in the browser history.")
+            ?: return ExecutionResult(false, "Il n’y a pas de page suivante dans l’historique du navigateur.")
         bridge.open(page.url)
         onDiagnostic("browse_forward result=page url=${page.url.take(80)}")
-        return ExecutionResult(true, "Went forward to ${page.title.ifBlank { page.url }}.")
+        return ExecutionResult(true, "Avance vers ${page.title.ifBlank { page.url }}.")
     }
 
     private fun browseFill(action: MobileAction.BrowseFill): ExecutionResult {
@@ -246,25 +246,25 @@ class AndroidBrowserExecutor(
             is FillOutcome.Filled -> {
                 if (!bridge.fillField(action.fieldId, action.text)) {
                     onDiagnostic("browse_fill result=bridge_rejected")
-                    ExecutionResult(false, "The browser couldn't fill that field.")
+                    ExecutionResult(false, "Le navigateur n’a pas pu remplir ce champ.")
                 } else {
                     val page = session.currentPage()
                     val field = page?.findField(action.fieldId)
-                    val label = if (field?.secret == true) "the password field"
+                    val label = if (field?.secret == true) "le champ du mot de passe"
                     else "\"${field?.label?.ifBlank { action.fieldId } ?: action.fieldId}\""
                     // Filling alone submits nothing; secret values are never echoed.
                     onDiagnostic("browse_fill result=filled field=${action.fieldId}")
-                    ExecutionResult(true, "Filled $label. Nothing was submitted.")
+                    ExecutionResult(true, "Champ « $label » rempli. Rien n’a été envoyé.")
                 }
             }
             FillOutcome.StaleToken ->
-                ExecutionResult(false, "That page changed, so the field target expired. Call browse_read for fresh targets.")
+                ExecutionResult(false, "La page a changé ; la cible du champ n’est plus valide. Appelez browse_read pour obtenir les nouvelles cibles.")
             FillOutcome.NoSuchField ->
-                ExecutionResult(false, "There's no field ${action.fieldId} on the current page. Call browse_read for fresh targets.")
+                ExecutionResult(false, "Le champ ${action.fieldId} n’existe pas sur la page actuelle. Appelez browse_read pour obtenir les nouvelles cibles.")
             FillOutcome.NoPage ->
-                ExecutionResult(false, "No page is open in the internal browser yet.")
+                ExecutionResult(false, "Aucune page n’est encore ouverte dans le navigateur intégré.")
             FillOutcome.Paused ->
-                ExecutionResult(false, "Paused while you're using the browser.")
+                ExecutionResult(false, "En pause pendant que vous utilisez le navigateur.")
         }
     }
 
@@ -290,17 +290,17 @@ class AndroidBrowserExecutor(
                     onDiagnostic("browse_submit result=unverifiable_target")
                     return ExecutionResult(
                         false,
-                        "The browser couldn't verify the approved form, so nothing was submitted."
+                        "Le navigateur n’a pas pu vérifier le formulaire approuvé ; rien n’a été envoyé."
                     )
                 }
                 if (!bridge.submitForm(BrowserSubmitTarget(formId, fingerprint))) {
                     onDiagnostic("browse_submit result=bridge_rejected")
-                    ExecutionResult(false, "The browser couldn't submit the form.")
+                    ExecutionResult(false, "Le navigateur n’a pas pu envoyer le formulaire.")
                 } else {
                     // The receipt names the destination and field summary;
                     // secret values are never echoed.
                     onDiagnostic("browse_submit result=submitted dest=${confirmation.destination.take(80)}")
-                    ExecutionResult(true, "Submitted the form (${confirmation.summary}).")
+                    ExecutionResult(true, "Formulaire envoyé (${confirmation.summary}).")
                 }
             }
             is SubmitConfirmation.NeedsApproval -> {
@@ -315,28 +315,28 @@ class AndroidBrowserExecutor(
                 )
             }
             SubmitConfirmation.StaleToken ->
-                ExecutionResult(false, "That page changed, so the submission expired. Call browse_read for the fresh page.")
+                ExecutionResult(false, "La page a changé ; la demande d’envoi a expiré. Appelez browse_read pour relire la page.")
             SubmitConfirmation.NoForm ->
-                ExecutionResult(false, "This page has no form to submit.")
+                ExecutionResult(false, "Cette page ne contient aucun formulaire à envoyer.")
             SubmitConfirmation.NoPage ->
-                ExecutionResult(false, "No page is open in the internal browser yet.")
+                ExecutionResult(false, "Aucune page n’est encore ouverte dans le navigateur intégré.")
             SubmitConfirmation.Paused ->
-                ExecutionResult(false, "Paused while you're using the browser.")
+                ExecutionResult(false, "En pause pendant que vous utilisez le navigateur.")
         }
     }
 
     private fun browseHandoff(): ExecutionResult {
         val url = session.currentPage()?.url ?: bridge.currentUrl()
-            ?: return ExecutionResult(false, "No page is open to hand off.")
+            ?: return ExecutionResult(false, "Aucune page n’est ouverte à transférer.")
         return try {
             context.startActivity(
                 Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             )
             val host = BrowserNavigationPolicy.hostOf(url) ?: url
             onDiagnostic("browse_handoff result=submitted host=$host")
-            ExecutionResult(true, "Opening $host in your browser.")
+            ExecutionResult(true, "Ouverture de $host dans votre navigateur.")
         } catch (_: android.content.ActivityNotFoundException) {
-            ExecutionResult(false, "No browser app is available to open the page.")
+            ExecutionResult(false, "Aucune application de navigateur n’est disponible pour ouvrir cette page.")
         }
     }
 
@@ -347,11 +347,11 @@ class AndroidBrowserExecutor(
         // A refresh that cannot re-extract refuses: never hand off stale data.
         freshPage() ?: return refreshFailed("login")
         val page = session.currentPage()
-            ?: return ExecutionResult(false, "No page is open in the internal browser yet.")
+            ?: return ExecutionResult(false, "Aucune page n’est encore ouverte dans le navigateur intégré.")
         if (page.pageToken != action.token) {
             return ExecutionResult(
                 false,
-                "That page changed, so the login target expired. Call browse_read for the fresh page."
+                "La page a changé ; la cible de connexion n’est plus valide. Appelez browse_read pour relire la page."
             )
         }
         val host = BrowserNavigationPolicy.hostOf(page.url)
@@ -360,19 +360,19 @@ class AndroidBrowserExecutor(
             is CredentialHandoffDecision.Allowed -> when (bridge.requestCredentialFill(decision.host)) {
                 CredentialFillOutcome.FILLED -> {
                     onDiagnostic("browse_login result=filled host=${decision.host}")
-                    ExecutionResult(true, "Filled the login for ${decision.host}.")
+                    ExecutionResult(true, "Formulaire de connexion de ${decision.host} rempli.")
                 }
                 CredentialFillOutcome.NO_CREDENTIALS -> ExecutionResult(
-                    // Neutral: the backend cannot tell "no login saved" from
-                    // "the user dismissed the prompt" — both leave the field
+                    // Neutral: the backend cannot tell "aucun identifiant enregistré" from
+                    // "l’utilisateur a fermé la demande" — both leave the field
                     // empty, so neither may be claimed.
-                    false, "The password manager didn't fill a login for ${decision.host}."
+                    false, "Le gestionnaire de mots de passe n’a pas rempli les identifiants pour ${decision.host}."
                 )
                 CredentialFillOutcome.CANCELLED -> ExecutionResult(
-                    false, "The password-manager fill was cancelled; nothing was filled."
+                    false, "Le remplissage par le gestionnaire de mots de passe a été annulé ; aucun champ n’a été rempli."
                 )
                 CredentialFillOutcome.UNAVAILABLE -> ExecutionResult(
-                    false, "The password manager isn't available right now."
+                    false, "Le gestionnaire de mots de passe est indisponible pour le moment."
                 )
             }
         }
