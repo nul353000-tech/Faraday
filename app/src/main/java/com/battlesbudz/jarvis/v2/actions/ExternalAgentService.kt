@@ -28,20 +28,20 @@ class ExternalAgentService : Service() {
          */
         fun callFunction(functionName: String, argsJson: String): String {
             val callerPackage = callingPackage() ?: return denied(
-                ExternalDenialCode.CALLER_UNKNOWN, "Could not identify the calling package.")
+                ExternalDenialCode.CALLER_UNKNOWN, "Impossible d’identifier l’application à l’origine de l’appel.")
             val access = ExternalAgentProvider.get()
-                ?: return denied(ExternalDenialCode.CALLER_UNKNOWN, "Jarvis is not ready yet.")
+                ?: return denied(ExternalDenialCode.CALLER_UNKNOWN, "Jarvis n’est pas encore prêt.")
             val callerId = try {
                 ExternalAgentFunctions.sanitizeCallerId(callerPackage)
             } catch (_: IllegalArgumentException) {
                 return denied(ExternalDenialCode.CALLER_UNKNOWN,
-                    "This caller is not authorized to use Jarvis functions.")
+                    "Cette application n’est pas autorisée à utiliser les fonctions de Jarvis.")
             }
             val args = try {
                 val json = JSONObject(argsJson)
                 json.keys().asSequence().associateWith { json.getString(it) }
             } catch (_: Exception) {
-                return denied(ExternalDenialCode.INVALID_ARGUMENTS, "Arguments must be a JSON object of strings.")
+                return denied(ExternalDenialCode.INVALID_ARGUMENTS, "Les arguments doivent être un objet JSON composé de chaînes de caractères.")
             }
             return try {
                 when (val result = access.call(callerId, ActionRequest(functionName, args))) {
@@ -54,7 +54,7 @@ class ExternalAgentService : Service() {
                 }
             } catch (e: Exception) {
                 denied(ExternalDenialCode.INVALID_ARGUMENTS,
-                    "Call failed: ${e.message?.take(200)}")
+                    "Échec de l’appel : ${e.message?.take(200)}")
             }
         }
 
