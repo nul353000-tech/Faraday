@@ -31,16 +31,16 @@ internal fun VoiceOrb(phase: String, level: Float, modifier: Modifier = Modifier
     val lavender = MaterialTheme.colorScheme.primary
     val violet = Color(0xFF956BFA)
     val blue = Color(0xFF89BFFF)
-    val paused = phase == "Mic paused"
-    val reactive = phase == "Speaking" || phase == "Listening" || phase == "Hey Jarvis"
-    val motion = rememberInfiniteTransition(label = "flowing voice waves").animateFloat(
+    val paused = phase == "Micro en pause"
+    val reactive = phase == "Parle" || phase == "Écoute" || phase == "Dis « Hey Jarvis »"
+    val motion = rememberInfiniteTransition(label = "Ondes vocales animées").animateFloat(
         initialValue = 0f, targetValue = (2 * PI).toFloat(),
-        animationSpec = infiniteRepeatable(tween(9000, easing = LinearEasing)), label = "wave flow")
+        animationSpec = infiniteRepeatable(tween(9000, easing = LinearEasing)), label = "Flux d’ondes")
     val amplitude = animateFloatAsState(if (reactive) level.coerceIn(0f, 1f) else 0f,
-        spring(dampingRatio = .8f, stiffness = 300f), label = "audio envelope")
+        spring(dampingRatio = .8f, stiffness = 300f), label = "Enveloppe audio")
     Column(
         modifier.then(if (showPhaseLabel) Modifier.fillMaxWidth().padding(vertical = 20.dp) else Modifier.size(diameter))
-            .semantics { contentDescription = "Voice call: $phase" },
+            .semantics { contentDescription = "Appel vocal : $phase" },
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Canvas(Modifier.size(diameter)) {
@@ -114,7 +114,7 @@ internal fun VoiceCaption(text: String, speaker: String) {
                 }
             }, modifier = Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodyLarge,
                 textAlign = TextAlign.Center, maxLines = 6)
-        } else Text("Your voice calls stay on this phone.", style = MaterialTheme.typography.bodyMedium,
+        } else Text("Vos appels vocaux restent sur ce téléphone.", style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
     }
 }
