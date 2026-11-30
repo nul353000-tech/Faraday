@@ -50,7 +50,7 @@ internal object VoiceCallOverlay {
     status: String,
     level: Float,
     active: Boolean,
-    microphonePaused: Boolean,
+    microphoneEn pause: Boolean,
     canStart: Boolean,
     stopReplyAvailable: Boolean,
     onStart: () -> Unit,
@@ -104,9 +104,9 @@ internal object VoiceCallOverlay {
                             TextButton(onClick = onToggleMicrophone,
                                 modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp)
                                     .testTag("voice_call_pause").semantics {
-                                        contentDescription = if (microphonePaused) "Réactiver le microphone" else "Mettre le microphone en pause"
+                                        contentDescription = if (microphoneEn pause) "Réactiver le microphone" else "Mettre le microphone en pause"
                                     }) {
-                                Text(if (microphonePaused) "Réactiver le microphone" else "Mettre le microphone en pause",
+                                Text(if (microphoneEn pause) "Réactiver le microphone" else "Mettre le microphone en pause",
                                     style = MaterialTheme.typography.labelSmall)
                             }
                             // Step 5: the video toggle. Icon button, tinted
@@ -197,7 +197,7 @@ internal fun VoiceCallScreen(
     workflowSettings: kotlinx.coroutines.flow.StateFlow<com.battlesbudz.jarvis.v2.actions.WorkflowSettingsProjection?>? = null,
     onWorkflowSetEnabled: (String, Boolean) -> Unit = { _, _ -> },
     // M3 guided MCP setup (D07): custom server URL from the settings dialog.
-    onConnectMcpServer: (String, String, String, (String) -> Unit) -> Unit = { _, _, _, done -> done("MCP setup is unavailable right now.") },
+    onConnectMcpServer: (String, String, String, (String) -> Unit) -> Unit = { _, _, _, done -> done("La configuration MCP est indisponible pour le moment.") },
     // Route B spike: incremental-prefill parity harness (development diagnostics).
     routeBSpikeReport: kotlinx.coroutines.flow.StateFlow<String?>? = null,
     onRunRouteBParitySpike: () -> Unit = {},
@@ -211,10 +211,10 @@ internal fun VoiceCallScreen(
     val runtimeStatus by runtime.status.collectAsState()
     val runtimeArmed by runtime.armed.collectAsState()
     // Session aliveness, not the armed flag: the End-call button must survive
-    // the farewell -> "Waiting for Hey Jarvis" phase, where armed can drop
+    // the farewell -> "En attente de « Hey Jarvis »" phase, where armed can drop
     // while the session (wake listener, mic, foreground service) is alive.
     val sessionAlive by runtime.sessionAlive.collectAsState()
-    val microphonePaused by runtime.paused.collectAsState()
+    val microphoneEn pause by runtime.paused.collectAsState()
     // Step 5: the video toggle state (owned by VoiceSessionUi; the runtime
     // collects it and starts/stops the current call's capture).
     val videoEnabled by runtime.videoEnabled.collectAsState()
@@ -243,18 +243,18 @@ internal fun VoiceCallScreen(
             start,
             { update ->
                 status = update
-                if (update.startsWith("Waiting") || update.startsWith("Paused")) listening = false
-                if (update.startsWith("Jarvis session stopped")) {
+                if (update.startsWith("En attente") || update.startsWith("En pause")) listening = false
+                if (update.startsWith("Session Jarvis arrêtée")) {
                     listening = false; turnInFlight = false
                 }
-                if (update.startsWith("Processing your Voice Call") || update.startsWith("Preparing")) listening = false
-                if (update.startsWith("Voice Call is listening")) listening = true
+                if (update.startsWith("Traitement de votre appel vocal") || update.startsWith("Préparation")) listening = false
+                if (update.startsWith("L’appel vocal est à l’écoute")) listening = true
             },
             { role, text, complete ->
-                if (role == "You" && !complete) {
+                if (role == "Vous" && !complete) {
                     provisionalUser = text
                 } else {
-                    if (role == "You") provisionalUser = ""
+                    if (role == "Vous") provisionalUser = ""
                 turns = if (role == "Jarvis" && turns.lastOrNull()?.role == "Jarvis") {
                     turns.dropLast(1) + ChatEntry(role, if (complete) text else turns.last().text + text)
                 } else {
@@ -266,8 +266,8 @@ internal fun VoiceCallScreen(
                 status = result
                 turnInFlight = false
                 provisionalUser = ""
-                val failed = result.contains("could not start", ignoreCase = true) ||
-                    result.contains("turn failed", ignoreCase = true) ||
+                val failed = result.contains("n’a pas pu démarrer", ignoreCase = true) ||
+                    result.contains("échec du tour de conversation", ignoreCase = true) ||
                     result.contains("permission", ignoreCase = true)
                 listening = false
                 if (failed) turnInFlight = false
@@ -325,20 +325,20 @@ internal fun VoiceCallScreen(
         VoiceCallOverlay.Bubble(
             phase = bubblePhase.label,
             status = visibleStatus,
-            transcriptSpeaker = if (provisionalUser.isNotBlank()) "You" else turns.lastOrNull()?.role.orEmpty(),
+            transcriptSpeaker = if (provisionalUser.isNotBlank()) "Vous" else turns.lastOrNull()?.role.orEmpty(),
             transcript = provisionalUser.ifBlank { turns.lastOrNull()?.text.orEmpty() },
             level = if (runtimeArmed) {
                 if (runtimePhase == com.battlesbudz.jarvis.v2.voice.VoicePhase.SPEAKING) playback.level else microphoneLevel
             } else 0f,
             active = runtimeArmed,
             // The session is in flight from the first arm() until a true stop,
-            // including the farewell -> "Waiting for Hey Jarvis" phase. The
+            // including the farewell -> "En attente de « Hey Jarvis »" phase. The
             // end-call button must not depend on the armed flag or the
             // composable's turn state alone: on device, "hey Jarvis" rearms
             // the call inside the runtime turn chain without touching either,
             // which left the bubble with no way to end it.
             callInFlight = sessionAlive || turnInFlight,
-            microphonePaused = microphonePaused,
+            microphoneEn pause = microphoneEn pause,
             canStart = !runtimeArmed && !chatSending && !turnInFlight && !inputTesting,
             stopReplyAvailable = runtimeArmed && (
                 runtimePhase == com.battlesbudz.jarvis.v2.voice.VoicePhase.SPEAKING ||
@@ -347,7 +347,7 @@ internal fun VoiceCallScreen(
             onStart = { requestVoiceTurn(start = true) },
             onStopReply = { runtime.controls.trySend(com.battlesbudz.jarvis.v2.voice.VoiceControl.STOP_REPLY) },
             onToggleMicrophone = {
-                runtime.controls.trySend(if (microphonePaused) com.battlesbudz.jarvis.v2.voice.VoiceControl.RESUME
+                runtime.controls.trySend(if (microphoneEn pause) com.battlesbudz.jarvis.v2.voice.VoiceControl.RESUME
                     else com.battlesbudz.jarvis.v2.voice.VoiceControl.PAUSE)
             },
             onEndCall = {
@@ -469,7 +469,7 @@ internal fun VoiceCallScreen(
         if (diagnosticsOpen) {
             CallEvidenceExport(actions = callEvidenceActions, enabled = !chatSending && !runtimeArmed && !turnInFlight)
             TextButton(
-                onClick = { onCopyDiagnostics(turns + if (provisionalUser.isNotBlank()) listOf(ChatEntry("You", provisionalUser)) else emptyList()) },
+                onClick = { onCopyDiagnostics(turns + if (provisionalUser.isNotBlank()) listOf(ChatEntry("Vous", provisionalUser)) else emptyList()) },
                 modifier = Modifier.padding(top = 4.dp)
             ) {
                 Text("Copier les diagnostics")
