@@ -54,8 +54,8 @@ class AndroidBrowserExecutor(
                 reconcileSnapshot()
                 ExecutionResult(
                     false,
-                    "The page changed while you were using the browser, so I re-read it " +
-                        "and dropped the old targets. Call browse_read for the fresh page before continuing."
+                    "La page a changé pendant votre navigation. Je l’ai relue et écarté les anciennes cibles. " +
+                        "Appelez browse_read pour obtenir la page à jour avant de continuer."
                 )
             }
         }
@@ -124,8 +124,8 @@ class AndroidBrowserExecutor(
         onDiagnostic("browse_$verb result=refresh_failed")
         return ExecutionResult(
             false,
-            "The browser couldn't re-read the live page, so nothing was done. " +
-                "Call browse_read for the fresh page before continuing."
+            "Le navigateur n’a pas pu relire la page actuelle ; aucune action n’a été effectuée. " +
+                "Appelez browse_read pour obtenir la page à jour avant de continuer."
         )
     }
 
@@ -310,8 +310,8 @@ class AndroidBrowserExecutor(
                 onDiagnostic("browse_submit result=needs_approval dest=${proposal.destination.take(80)}")
                 ExecutionResult(
                     false,
-                    "Submitting this form sends ${proposal.fieldNames.joinToString()} " +
-                        "to $dest. Approve the submission to continue; nothing was sent."
+                    "L’envoi de ce formulaire transmettrait ${proposal.fieldNames.joinToString()} " +
+                        "à $dest. Approuvez l’envoi pour continuer ; aucune donnée n’a été transmise."
                 )
             }
             SubmitConfirmation.StaleToken ->
