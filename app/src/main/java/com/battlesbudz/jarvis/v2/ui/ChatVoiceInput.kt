@@ -20,7 +20,7 @@ import com.battlesbudz.jarvis.v2.voice.ChatDictation
 import kotlinx.coroutines.*
 
 @Composable
-internal fun ChatVoiceInput(enabled: Boolean, canSendAudio: Boolean, audioUnavailableReason: String?, createRecorder: () -> ChatDictation,
+internal fun ChatVoiceInput(enabled: Boolean, canEnvoyerAudio: Boolean, audioUnavailableReason: String?, createRecorder: () -> ChatDictation,
     onBusy: (Boolean) -> Unit, onAudio: suspend (ByteArray, String) -> Unit, onTranscript: (String) -> Unit, onError: (String) -> Unit,
     composer: @Composable (@Composable () -> Unit) -> Unit) {
     val context = LocalContext.current
@@ -47,7 +47,7 @@ internal fun ChatVoiceInput(enabled: Boolean, canSendAudio: Boolean, audioUnavai
         finishing = false
         val choice = CompletableDeferred<Boolean>()
         action = choice
-        status = "Preparing voice input…"
+        status = "Préparation de la saisie vocale…"
         currentBusy(true)
         job = scope.launch {
             try {
@@ -55,17 +55,17 @@ internal fun ChatVoiceInput(enabled: Boolean, canSendAudio: Boolean, audioUnavai
                     scope.launch { if (recorder === session && !finishing) status = update }
                 }
                 ensureActive()
-                if (!choice.isCompleted) status = "Recording ready · Stop for text or Send audio"
+                if (!choice.isCompleted) status = "Enregistrement prêt · Arrêtez pour obtenir le texte ou envoyez l’audio"
                 val sendAudio = choice.await()
                 val text = session.transcribe(pcm) { update ->
                     scope.launch { if (recorder === session) status = update }
                 }
                 ensureActive()
-                if (sendAudio) { status = "Sending…"; currentAudio(pcm, text) }
+                if (sendAudio) { status = "Envoi…"; currentAudio(pcm, text) }
                 else currentTranscript(text)
-            } catch (timeout: TimeoutCancellationException) { currentError("Voice input timed out. Please try again.") }
-            catch (cancelled: CancellationException) { throw cancelled }
-            catch (error: Exception) { currentError(error.message ?: "Voice input failed. Please try again.") }
+            } catch (timeout: TimeoutAnnulerlationException) { currentError("La saisie vocale a expiré. Veuillez réessayer.") }
+            catch (cancelled: AnnulerlationException) { throw cancelled }
+            catch (error: Exception) { currentError(error.message ?: "La saisie vocale a échoué. Veuillez réessayer.") }
             finally {
                 recorder = null
                 recording = false
@@ -79,7 +79,7 @@ internal fun ChatVoiceInput(enabled: Boolean, canSendAudio: Boolean, audioUnavai
         val requestedHere = permissionPending
         permissionPending = false
         if (requestedHere) {
-            if (granted) start() else currentError("Microphone permission is needed for voice input.")
+            if (granted) start() else currentError("L’autorisation du microphone est nécessaire pour la saisie vocale.")
         }
     }
     DisposableEffect(owner) {
@@ -102,22 +102,22 @@ internal fun ChatVoiceInput(enabled: Boolean, canSendAudio: Boolean, audioUnavai
             Column(Modifier.padding(4.dp)) {
                 Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                     IconButton(onClick = { cancel() }, modifier = Modifier.testTag("dictation_cancel")) {
-                        ComposerIcon(com.battlesbudz.jarvis.v2.R.drawable.ic_composer_close, "Cancel")
+                        ComposerIcon(com.battlesbudz.jarvis.v2.R.drawable.ic_composer_close, "Annuler")
                     }
                     Text(status, modifier = Modifier.weight(1f).testTag("dictation_status"),
                         style = MaterialTheme.typography.bodySmall)
                     IconButton(enabled = !finishing, onClick = {
-                        finishing = true; status = "Transcribing…"; action?.complete(false); recorder?.finish()
+                        finishing = true; status = "Transcription…"; action?.complete(false); recorder?.finish()
                     }, modifier = Modifier.testTag("dictation_stop")) {
-                        ComposerIcon(com.battlesbudz.jarvis.v2.R.drawable.ic_composer_stop, "Stop")
+                        ComposerIcon(com.battlesbudz.jarvis.v2.R.drawable.ic_composer_stop, "Arrêter")
                     }
-                    FilledIconButton(enabled = !finishing && canSendAudio, onClick = {
-                        finishing = true; status = "Transcribing…"; action?.complete(true); recorder?.finish()
+                    FilledIconButton(enabled = !finishing && canEnvoyerAudio, onClick = {
+                        finishing = true; status = "Transcription…"; action?.complete(true); recorder?.finish()
                     }, modifier = Modifier.testTag("dictation_send")) {
-                        ComposerIcon(com.battlesbudz.jarvis.v2.R.drawable.ic_composer_send, "Send")
+                        ComposerIcon(com.battlesbudz.jarvis.v2.R.drawable.ic_composer_send, "Envoyer")
                     }
                 }
-                if (!canSendAudio && audioUnavailableReason != null)
+                if (!canEnvoyerAudio && audioUnavailableReason != null)
                     Text(audioUnavailableReason, modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
                         style = MaterialTheme.typography.bodySmall)
             }
@@ -127,7 +127,7 @@ internal fun ChatVoiceInput(enabled: Boolean, canSendAudio: Boolean, audioUnavai
             if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) start()
             else { permissionPending = true; permission.launch(Manifest.permission.RECORD_AUDIO) }
         }, modifier = Modifier.testTag("chat_voice_input")) {
-            ComposerIcon(com.battlesbudz.jarvis.v2.R.drawable.ic_composer_mic, "Record voice message")
+            ComposerIcon(com.battlesbudz.jarvis.v2.R.drawable.ic_composer_mic, "Enregistrer un message vocal")
         }
     }
 }
