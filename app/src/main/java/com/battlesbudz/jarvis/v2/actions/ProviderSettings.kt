@@ -26,14 +26,14 @@ object ProviderSettings {
     ): List<ProviderSettingsRow> {
         val rows = arrayListOf<ProviderSettingsRow>()
         if (platform != null) {
-            val accessLabel = if (platform.accessMethod == DiscoveryAccessMethod.ORDINARY_APP) "ordinary app" else "ADB"
+            val accessLabel = if (platform.accessMethod == DiscoveryAccessMethod.ORDINARY_APP) "application ordinaire" else "ADB"
             rows += ProviderSettingsRow(
                 id = "appfunctions-platform",
                 displayName = "AppFunctions",
                 kind = "AppFunctions",
-                state = if (platform.providersFound > 0) "available" else "unavailable",
-                explanation = "${platform.note} (Discovery via $accessLabel access.) " +
-                    "Provider tools stay off the model's surface until a later milestone.")
+                state = if (platform.providersFound > 0) "disponible" else "indisponible",
+                explanation =  "${platform.note} (Découverte via l’accès $accessLabel.) " +
+                    "Les outils de ce fournisseur resteront masqués au modèle jusqu’à une prochaine étape.")
         }
         for (provider in appFunctions.providerIds()) {
             val functions = appFunctions.functionsOf(provider)
@@ -41,19 +41,19 @@ object ProviderSettings {
                 id = "provider:${provider.id}",
                 displayName = provider.id,
                 kind = "AppFunctions",
-                state = if (functions.isEmpty()) "unavailable" else "available",
+                state = if (functions.isEmpty()) "indisponible" else "disponible",
                 explanation = if (functions.isEmpty())
-                    "No functions discovered for this provider."
+                    "Aucune fonction détectée pour ce fournisseur."
                 else
-                    "${functions.size} function(s) discovered. Model access stays off until a later milestone.")
+                    "${functions.size} fonction(s) détectée(s). L’accès du modèle restera désactivé jusqu’à une prochaine étape.")
         }
         val servers = mcp.all()
         if (servers.isEmpty()) {
             rows += ProviderSettingsRow(
                 id = "mcp",
-                displayName = "MCP servers",
+                displayName = "Serveurs MCP",
                 kind = "MCP",
-                state = "not configured",
+                state = "non configuré",
                 explanation = "No MCP servers connected. Add a server URL below to connect; " +
                     "only free tools turn on by default, and a price that is unknown is never called free.")
         }
