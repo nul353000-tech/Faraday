@@ -48,14 +48,14 @@ data class WorkflowSettingsProjection(
                 WorkflowSettingsRow(
                     id = definition.id,
                     name = definition.name,
-                    summary = definition.description.ifBlank { "Saved routine" },
+                    summary = definition.description.ifBlank { "Routine enregistrée" },
                     enabled = definition.enabled,
                     version = definition.version,
                     triggersSummary = definition.triggers.joinToString("; ") { triggerSummary(it) },
                     nextRunSummary = when {
-                        !definition.enabled -> "Disabled"
-                        next == null -> if (definition.triggers.any { it is WorkflowTrigger.Manual }) "Runs when you ask" else "No upcoming run"
-                        else -> "Next run ${java.text.SimpleDateFormat("EEE MMM d, h:mm a", java.util.Locale.US)
+                        !definition.enabled -> "Désactivée"
+                        next == null -> if (definition.triggers.any { it is WorkflowTrigger.Manuelle }) "S’exécute à votre demande" else "Aucune exécution prévue"
+                        else -> "Prochaine exécution ${java.text.SimpleDateFormat("EEE MMM d, h:mm a", java.util.Locale.US)
                             .format(java.util.Date(next.scheduledForMs))}"
                     })
             }
@@ -69,13 +69,13 @@ data class WorkflowSettingsProjection(
         }
 
         private fun triggerSummary(trigger: WorkflowTrigger): String = when (trigger) {
-            is WorkflowTrigger.Manual -> "Manual"
-            is WorkflowTrigger.Reminder -> "Reminder"
-            is WorkflowTrigger.Daily -> "Daily ${"%02d:%02d".format(trigger.hour, trigger.minute)}"
-            is WorkflowTrigger.Window -> "Flexible window"
-            is WorkflowTrigger.OnNotification -> "On ${trigger.appKey} notification"
-            is WorkflowTrigger.OnLocation -> "On location"
-            is WorkflowTrigger.Deadline -> "Deadline: ${trigger.title}"
+            is WorkflowTrigger.Manuelle -> "Manuelle"
+            is WorkflowTrigger.Rappel -> "Rappel"
+            is WorkflowTrigger.Daily -> "Chaque jour à ${"%02d:%02d".format(trigger.hour, trigger.minute)}"
+            is WorkflowTrigger.Window -> "Plage horaire flexible"
+            is WorkflowTrigger.OnNotification -> "À la réception d’une notification de ${trigger.appKey}"
+            is WorkflowTrigger.OnLocation -> "À un emplacement donné"
+            is WorkflowTrigger.Deadline -> "Échéance : ${trigger.title}"
         }
     }
 }
