@@ -128,7 +128,7 @@ fun buildReminderWorkflow(message: String, atMs: Long, nowMs: Long): WorkflowDef
     return WorkflowDefinition(
         id = UUID.randomUUID().toString(),
         name = "Rappel : ${clean.take(64)}",
-        description = "Rappel ponctuel prévu pour le ${formatReminderTime(atMs, nowMs)}.",
+        description = "Rappel ponctuel : ${formatReminderTime(atMs, nowMs)}.",
         steps = listOf(
             WorkflowStep.Tool(
                 stepId,
@@ -164,7 +164,7 @@ fun renderSchedule(
     definitions: Map<String, WorkflowDefinition>,
     nowMs: Long = System.currentTimeMillis()
 ): String {
-    if (occurrences.isEmpty()) return "Aucun rappel ni aucune routine n’est programmé pour le moment."
+    if (occurrences.isEmpty()) return "Aucun rappel ni aucune routine n’est prévu pour le moment."
     val shown = occurrences.take(10)
     val lines = shown.map { occurrence ->
         val name = definitions[occurrence.workflowId]?.name ?: "une routine"
